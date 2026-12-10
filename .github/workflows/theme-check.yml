@@ -46,17 +46,39 @@ jobs:
       # Must match the name in .github/workflows/theme-preview-cleanup.yml.
       PREVIEW_THEME_NAME: 'PR #${{ github.event.pull_request.number }} preview'
     steps:
+      - name: Check Theme Access token
+        # Dependabot-triggered runs get no Actions secrets, and the secret may
+        # not be set yet. Skip cleanly with a notice instead of failing, the
+        # same way the Lighthouse job checks its credentials. A token that is
+        # set but wrong still fails the push step below.
+        id: creds
+        env:
+          HAS_TOKEN: ${{ secrets.SHOPIFY_CLI_THEME_TOKEN != '' }}
+        run: |
+          if [ "$HAS_TOKEN" = "true" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_ACTOR" = "dependabot[bot]" ]; then
+            echo "::notice title=Preview theme skipped::Dependabot runs get no Actions secrets, so no preview theme is pushed."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice title=Preview theme skipped::Set the SHOPIFY_CLI_THEME_TOKEN secret (Theme Access password) to enable PR preview themes."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v7
+        if: steps.creds.outputs.ready == 'true'
       # shopify/cli-action does not exist on GitHub, so the CLI is installed
       # from npm. Shopify CLI 5.x needs Node >= 22.12. Pinned to the major so
       # a future CLI 6 cannot silently change push/delete flags.
       - name: Setup Node
+        if: steps.creds.outputs.ready == 'true'
         uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Install Shopify CLI
+        if: steps.creds.outputs.ready == 'true'
         run: npm install -g @shopify/cli@5
       - name: Push preview theme
+        if: steps.creds.outputs.ready == 'true'
         # No continue-on-error: a full theme library (20-theme cap) or a bad
         # token must show as a failed check, not a silent pass.
         #

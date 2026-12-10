@@ -16,17 +16,38 @@ jobs:
       # Must match PREVIEW_THEME_NAME in .github/workflows/theme-check.yml.
       PREVIEW_THEME_NAME: 'PR #${{ github.event.pull_request.number }} preview'
     steps:
+      - name: Check Theme Access token
+        # Dependabot-triggered runs get no Actions secrets, and the secret may
+        # not be set yet. Without the token no preview theme was ever pushed
+        # by CI, so there is nothing to delete: skip with a notice instead of
+        # failing. A token that is set but wrong still fails the delete step.
+        id: creds
+        env:
+          HAS_TOKEN: ${{ secrets.SHOPIFY_CLI_THEME_TOKEN != '' }}
+        run: |
+          if [ "$HAS_TOKEN" = "true" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_ACTOR" = "dependabot[bot]" ]; then
+            echo "::notice title=Preview cleanup skipped::Dependabot runs get no Actions secrets, so no preview theme was pushed for this PR."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice title=Preview cleanup skipped::Set the SHOPIFY_CLI_THEME_TOKEN secret (Theme Access password) to enable preview theme cleanup."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
       # shopify/cli-action does not exist on GitHub, so the CLI is installed
       # from npm. Shopify CLI 5.x needs Node >= 22.12. Pinned to the major so
       # a future CLI 6 cannot silently change push/delete flags.
       - name: Setup Node
+        if: steps.creds.outputs.ready == 'true'
         uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Install Shopify CLI
+        if: steps.creds.outputs.ready == 'true'
         run: npm install -g @shopify/cli@5
 
       - name: Delete preview theme for this PR
+        if: steps.creds.outputs.ready == 'true'
         # `shopify theme delete --theme` accepts a name, but this step resolves
         # IDs first so that it (a) only ever touches themes with the
         # `unpublished` role, never the live theme, and (b) removes every
