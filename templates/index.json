@@ -9,8 +9,97 @@
  */
 {
   "sections": {
+    "interactive_banner_kw6wFX": {
+      "type": "interactive-banner",
+      "blocks": {
+        "subheading_3UcWNN": {
+          "type": "subheading",
+          "settings": {
+            "subheading": "OMNIFLEX FITNESS",
+            "font": "montserrat_n5",
+            "color": "#5bd9ff",
+            "text_alignment": "inherit",
+            "inherit_neon_color": true,
+            "glow_color": "#5be7ff",
+            "glow_intensity": 0
+          }
+        },
+        "heading_XPPx9N": {
+          "type": "heading",
+          "settings": {
+            "heading": "<strong>Shop Activewear</strong>",
+            "heading_size": "hxxl",
+            "font": "montserrat_n6",
+            "color": "#e6ebff",
+            "text_alignment": "inherit",
+            "inherit_neon_color": true,
+            "glow_color": "#5bd9ff",
+            "glow_intensity": 0
+          }
+        },
+        "text_Mc3tLN": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Browse our latest products</p>",
+            "font": "montserrat_n4",
+            "color": "#dce6ff",
+            "text_alignment": "center",
+            "inherit_neon_color": true,
+            "glow_color": "#5bd9ff",
+            "glow_intensity": 100
+          }
+        },
+        "buttons_i6M38m": {
+          "type": "buttons",
+          "settings": {
+            "button_label_1": "Shop now",
+            "button_link_1": "shopify://collections",
+            "button_style_secondary_1": false,
+            "button_label_2": "",
+            "button_link_2": "",
+            "button_style_secondary_2": false,
+            "button_scheme": "cyan",
+            "custom_color": "#5be7ff",
+            "fill_text_color": "#ffffff",
+            "button_opacity": 100,
+            "corner_radius": 2,
+            "override_glow": false,
+            "glow_color": "#5be7ff"
+          }
+        }
+      },
+      "block_order": [
+        "subheading_3UcWNN",
+        "heading_XPPx9N",
+        "text_Mc3tLN",
+        "buttons_i6M38m"
+      ],
+      "name": "Interactive wallpaper",
+      "settings": {
+        "wallpaper_variant": "drive",
+        "video_url": "",
+        "section_height": 100,
+        "image_overlay_opacity": 0,
+        "overlay_color": "#ab4cea",
+        "canvas_opacity": 80,
+        "video_filter_strength": 0,
+        "master_neon_color": "#5be7ff",
+        "glow_blur": 2,
+        "glow_spread": 1,
+        "glow_intensity": 50,
+        "extend_behind_header": true,
+        "persist_transparent_header": true,
+        "transparent_announcement_bar": true,
+        "desktop_content_position": "middle",
+        "desktop_content_alignment": "center",
+        "show_text_box": false,
+        "color_scheme": "neon-cyan",
+        "mobile_content_alignment": "center"
+      }
+    },
     "animated_divider_QJJ4Xf": {
       "type": "animated-divider",
+      "disabled": true,
       "custom_css": [],
       "settings": {
         "divider_height": 70,
@@ -30,7 +119,7 @@
           "type": "heading",
           "settings": {
             "heading": "<strong>Shop Activewear</strong>",
-            "heading_size": "h1"
+            "heading_size": "hxxl"
           }
         },
         "text_Um6xiM": {
@@ -63,10 +152,10 @@
       ],
       "name": "Video banner",
       "settings": {
-        "video": "shopify://files/videos/C3753.mp4",
+        "video": "shopify://files/videos/Website Video Banner (Unfiltered).mp4",
         "video_url": "",
         "enable_video_looping": true,
-        "image_overlay_opacity": 40,
+        "image_overlay_opacity": 0,
         "video_height": "large",
         "show_play_pause": false,
         "pause_offscreen": false,
@@ -85,7 +174,6 @@
         "video_slide_Y6dwQg": {
           "type": "video_slide",
           "settings": {
-            "video": "shopify://files/videos/C3753.mp4",
             "video_url": "",
             "enable_video_looping": true,
             "image_overlay_opacity": 40,
@@ -206,6 +294,7 @@
         "slide_aCDLVp",
         "slide_bfVabj"
       ],
+      "disabled": true,
       "custom_css": [
         ".slideshow__text.banner__box {background: none !important;}",
         ".slideshow__controls.slideshow__controls--top.slider-buttons.no-js-hidden {position: absolute; bottom: 0; left: 0; right: 0; color: white !important;}"
@@ -301,7 +390,7 @@
         "title_hdWrUK": {
           "type": "title",
           "settings": {
-            "heading_size": "h1"
+            "heading_size": "h0"
           }
         },
         "price_FUirEg": {
@@ -345,13 +434,13 @@
       "custom_css": [],
       "settings": {
         "product": "zenith",
-        "color_scheme": "inverse",
+        "color_scheme": "neon-purple",
         "secondary_background": false,
         "media_size": "medium",
         "constrain_to_viewport": true,
         "media_fit": "contain",
         "media_position": "left",
-        "image_zoom": "lightbox",
+        "image_zoom": "hover",
         "hide_variants": false,
         "enable_video_looping": false,
         "padding_top": 36,
@@ -386,7 +475,7 @@
             "collection": "womens-collection"
           }
         },
-        "featured_collection_aRwYei": {
+        "featured_collection_mVNgrL": {
           "type": "featured_collection",
           "settings": {
             "collection": "accessories"
@@ -396,7 +485,7 @@
       "block_order": [
         "featured_collection_dR9GHM",
         "featured_collection_zwbeMh",
-        "featured_collection_aRwYei"
+        "featured_collection_mVNgrL"
       ],
       "settings": {
         "title": "Shop",
@@ -406,7 +495,7 @@
         "color_scheme": "inverse",
         "show_view_all": false,
         "columns_mobile": "1",
-        "swipe_on_mobile": false,
+        "swipe_on_mobile": true,
         "padding_top": 36,
         "padding_bottom": 36
       }
@@ -424,9 +513,48 @@
         "use_image": true,
         "divider_image": "shopify://shop_images/Gradient_Divider.png"
       }
+    },
+    "177578933196c77b2a": {
+      "type": "_blocks",
+      "blocks": {
+        "ai_gen_block_0bd9121_9Mkgpd": {
+          "type": "ai_gen_block_0bd9121",
+          "disabled": true,
+          "settings": {
+            "product": "",
+            "custom_title": "3D Product Display",
+            "custom_price": "$99.00",
+            "custom_description": "Experience our product in stunning 3D. Rotate and explore every detail.",
+            "button_link": "",
+            "rotation_mode": "scroll",
+            "rotation_speed": 30,
+            "show_controls": true,
+            "enable_ar": true,
+            "button_text": "View product",
+            "desktop_width_percent": 100,
+            "viewer_background": "#000000",
+            "viewer_border_radius": 8,
+            "text_color": "#ffffff",
+            "accent_color": "#334fb4",
+            "title_size": 32,
+            "price_size": 24,
+            "description_size": 16,
+            "button_color": "#121212",
+            "button_text_color": "#ffffff",
+            "button_hover_color": "#334fb4",
+            "button_border_radius": 0
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "ai_gen_block_0bd9121_9Mkgpd"
+      ],
+      "settings": {}
     }
   },
   "order": [
+    "interactive_banner_kw6wFX",
     "animated_divider_QJJ4Xf",
     "video_banner_RmbCF8",
     "video_slideshow_GnmiVK",
@@ -436,6 +564,7 @@
     "featured_product_BdLKAM",
     "animated_divider_HCAgLg",
     "collection_list_FrVcEa",
-    "animated_divider_g4gLgF"
+    "animated_divider_g4gLgF",
+    "177578933196c77b2a"
   ]
 }

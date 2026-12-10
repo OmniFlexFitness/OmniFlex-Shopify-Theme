@@ -12,16 +12,16 @@
     "logo": "shopify://shop_images/Brand_Gradient_Logo_Gradient_Logo.png",
     "logo_width": 90,
     "favicon": "shopify://shop_images/Brand_Gradient_Logo_Gradient_Logo.png",
-    "type_header_font": "assistant_n4",
+    "type_header_font": "montserrat_n7",
     "heading_scale": 100,
-    "type_body_font": "assistant_n4",
+    "type_body_font": "montserrat_n5",
     "body_scale": 100,
     "page_width": 1200,
     "spacing_sections": 0,
     "spacing_grid_horizontal": 8,
     "spacing_grid_vertical": 8,
     "animations_reveal_on_scroll": true,
-    "animations_hover_elements": "default",
+    "animations_hover_elements": "3d-lift",
     "buttons_border_thickness": 1,
     "buttons_border_opacity": 100,
     "buttons_radius": 0,
@@ -46,7 +46,7 @@
     "card_style": "standard",
     "card_image_padding": 0,
     "card_text_alignment": "left",
-    "card_color_scheme": "scheme-2",
+    "card_color_scheme": "scheme-78a9ea19-c902-42c0-a751-2f655f6e3951",
     "card_border_thickness": 0,
     "card_border_opacity": 10,
     "card_corner_radius": 0,
@@ -57,7 +57,7 @@
     "collection_card_style": "standard",
     "collection_card_image_padding": 0,
     "collection_card_text_alignment": "left",
-    "collection_card_color_scheme": "scheme-2",
+    "collection_card_color_scheme": "scheme-78a9ea19-c902-42c0-a751-2f655f6e3951",
     "collection_card_border_thickness": 0,
     "collection_card_border_opacity": 10,
     "collection_card_corner_radius": 0,
@@ -68,7 +68,7 @@
     "blog_card_style": "standard",
     "blog_card_image_padding": 0,
     "blog_card_text_alignment": "left",
-    "blog_card_color_scheme": "scheme-2",
+    "blog_card_color_scheme": "scheme-78a9ea19-c902-42c0-a751-2f655f6e3951",
     "blog_card_border_thickness": 0,
     "blog_card_border_opacity": 10,
     "blog_card_corner_radius": 0,
@@ -127,7 +127,8 @@
     "show_vendor": false,
     "show_cart_note": false,
     "cart_drawer_collection": "",
-    "cart_color_scheme": "scheme-1",
+    "cart_color_scheme": "scheme-78a9ea19-c902-42c0-a751-2f655f6e3951",
+    "global_background_attachment": "scroll",
     "sections": {
       "main-password-header": {
         "type": "main-password-header",
@@ -217,24 +218,90 @@
       },
       "accent-2": {
         "settings": {
-          "background": "#334fb4",
+          "background": "#7b40d9",
           "background_gradient": "",
           "text": "#ffffff",
           "button": "#ffffff",
-          "button_label": "#334fb4",
+          "button_label": "#7b40d9",
           "secondary_button_label": "#ffffff",
-          "shadow": "#121212"
+          "shadow": "#7b40d9"
         }
       },
       "scheme-78a9ea19-c902-42c0-a751-2f655f6e3951": {
         "settings": {
-          "background": "#210f61",
+          "background": "#1a1a49",
           "background_gradient": "linear-gradient(136deg, rgba(10, 234, 237, 1) 11%, rgba(250, 13, 253, 1) 84%)",
           "text": "#ffffff",
           "button": "#ffffff",
-          "button_label": "#000000",
-          "secondary_button_label": "#ffffff",
+          "button_label": "#3e00a1",
+          "secondary_button_label": "#3e00a1",
           "shadow": "#121212"
+        }
+      },
+      "scheme-93a27643-ce64-44e8-967c-d5927b623ad0": {
+        "settings": {
+          "background": "#09090b",
+          "background_gradient": "",
+          "text": "#f3f4f6",
+          "button": "#ffffff",
+          "button_label": "#7b40d9",
+          "secondary_button_label": "#ffffff",
+          "shadow": "#000000"
+        }
+      },
+      "neon-cyan": {
+        "settings": {
+          "background": "#06061a",
+          "background_gradient": "",
+          "text": "#e6ebff",
+          "button": "#5be7ff",
+          "button_label": "#06061a",
+          "secondary_button_label": "#5be7ff",
+          "shadow": "#5be7ff"
+        }
+      },
+      "neon-blue": {
+        "settings": {
+          "background": "#05071f",
+          "background_gradient": "",
+          "text": "#e6ebff",
+          "button": "#4a78ff",
+          "button_label": "#ffffff",
+          "secondary_button_label": "#4a78ff",
+          "shadow": "#4a78ff"
+        }
+      },
+      "neon-purple": {
+        "settings": {
+          "background": "#0c0828",
+          "background_gradient": "",
+          "text": "#ede9ff",
+          "button": "#984CEA",
+          "button_label": "#ffffff",
+          "secondary_button_label": "#984CEA",
+          "shadow": "#984CEA"
+        }
+      },
+      "neon-magenta": {
+        "settings": {
+          "background": "#160617",
+          "background_gradient": "",
+          "text": "#ffe6f5",
+          "button": "#ff3aa9",
+          "button_label": "#ffffff",
+          "secondary_button_label": "#ff3aa9",
+          "shadow": "#ff3aa9"
+        }
+      },
+      "neon-lime": {
+        "settings": {
+          "background": "#05140c",
+          "background_gradient": "",
+          "text": "#e6fff0",
+          "button": "#5bff9a",
+          "button_label": "#06061a",
+          "secondary_button_label": "#5bff9a",
+          "shadow": "#5bff9a"
         }
       }
     }
@@ -296,6 +363,61 @@
             "button_label": "#334FB4",
             "secondary_button_label": "#FFFFFF",
             "shadow": "#121212"
+          }
+        },
+        "neon-cyan": {
+          "settings": {
+            "background": "#06061a",
+            "background_gradient": "",
+            "text": "#e6ebff",
+            "button": "#5be7ff",
+            "button_label": "#06061a",
+            "secondary_button_label": "#5be7ff",
+            "shadow": "#5be7ff"
+          }
+        },
+        "neon-blue": {
+          "settings": {
+            "background": "#05071f",
+            "background_gradient": "",
+            "text": "#e6ebff",
+            "button": "#4a78ff",
+            "button_label": "#ffffff",
+            "secondary_button_label": "#4a78ff",
+            "shadow": "#4a78ff"
+          }
+        },
+        "neon-purple": {
+          "settings": {
+            "background": "#0c0828",
+            "background_gradient": "",
+            "text": "#ede9ff",
+            "button": "#9a6dff",
+            "button_label": "#ffffff",
+            "secondary_button_label": "#9a6dff",
+            "shadow": "#9a6dff"
+          }
+        },
+        "neon-magenta": {
+          "settings": {
+            "background": "#160617",
+            "background_gradient": "",
+            "text": "#ffe6f5",
+            "button": "#ff3aa9",
+            "button_label": "#ffffff",
+            "secondary_button_label": "#ff3aa9",
+            "shadow": "#ff3aa9"
+          }
+        },
+        "neon-lime": {
+          "settings": {
+            "background": "#05140c",
+            "background_gradient": "",
+            "text": "#e6fff0",
+            "button": "#5bff9a",
+            "button_label": "#06061a",
+            "secondary_button_label": "#5bff9a",
+            "shadow": "#5bff9a"
           }
         }
       },
@@ -433,6 +555,10 @@
   },
   "platform_customizations": {
     "custom_css": [
+      "/* GLOBAL: Dynamic Neon Glow for Solid Buttons */.button:not(.button--outline) {border: none !important; box-shadow: 0 0 5px rgb(var(--color-button)), 0 0 15px rgb(var(--color-button)), 0 0 30px rgb(var(--color-button)) !important; transition: all 0.3s ease-in-out !important;}",
+      ".button:not(.button--outline):hover {box-shadow: 0 0 10px rgb(var(--color-button)), 0 0 25px rgb(var(--color-button)), 0 0 50px rgb(var(--color-button)) !important; transform: scale(1.02);}",
+      " /* GLOBAL: Dynamic Neon Glow for Outline Buttons */.button--outline {box-shadow: 0 0 5px rgb(var(--color-base-outline-button-labels)), 0 0 15px rgb(var(--color-base-outline-button-labels)), inset 0 0 5px rgb(var(--color-base-outline-button-labels)), inset 0 0 10px rgb(var(--color-base-outline-button-labels)) !important; text-shadow: 0 0 5px rgb(var(--color-base-outline-button-labels)) !important; transition: all 0.3s ease-in-out !important;}",
+      ".button--outline:hover {background-color: rgb(var(--color-base-outline-button-labels)) !important; color: rgb(var(--color-background)) !important; box-shadow: 0 0 10px rgb(var(--color-base-outline-button-labels)), 0 0 30px rgb(var(--color-base-outline-button-labels)), inset 0 0 10px rgb(var(--color-base-outline-button-labels)) !important; text-shadow: none !important;}",
       "button.timesact-button-cs {background-image: none !important;}",
       "div[id*=\"animated_divider\"] {z-index: 1000 !important;}"
     ]

@@ -11,30 +11,40 @@
   "name": "t:sections.header.name",
   "type": "header",
   "sections": {
+    "custom_liquid_LgpBN7": {
+      "type": "custom-liquid",
+      "disabled": true,
+      "name": "t:sections.custom-liquid.presets.name",
+      "settings": {
+        "custom_liquid": "",
+        "color_scheme": "",
+        "padding_top": 40,
+        "padding_bottom": 52
+      }
+    },
     "header": {
       "type": "header",
-      "custom_css": [
-        ".section-header {z-index: 2;}"
-      ],
+      "custom_css": [],
       "settings": {
         "logo_position": "middle-left",
         "mobile_logo_position": "center",
         "menu": "main-menu",
         "menu_type_desktop": "dropdown",
         "sticky_header_type": "on-scroll-up",
-        "show_line_separator": true,
-        "color_scheme": "inverse",
-        "menu_color_scheme": "inverse",
+        "show_line_separator": false,
+        "color_scheme": "neon-cyan",
+        "menu_color_scheme": "neon-cyan",
         "enable_country_selector": true,
         "enable_language_selector": true,
         "enable_customer_avatar": true,
-        "margin_bottom": 4,
+        "margin_bottom": 0,
         "padding_top": 0,
         "padding_bottom": 0
       }
     }
   },
   "order": [
+    "custom_liquid_LgpBN7",
     "header"
   ]
 }
