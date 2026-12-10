@@ -256,6 +256,7 @@
     {% endstyle %}
 
     {{ 'base.css' | asset_url | stylesheet_tag }}
+    {{ 'omniflex-tokens.css' | asset_url | stylesheet_tag }}
 
     {%- comment -%}
       Neon button glow. Loaded after base.css so the glow wins on equal

@@ -53,7 +53,7 @@
           "type": "buttons",
           "settings": {
             "button_label_1": "Shop now",
-            "button_link_1": "",
+            "button_link_1": "shopify://collections",
             "button_style_secondary_1": false,
             "button_label_2": "",
             "button_link_2": "",
@@ -84,9 +84,9 @@
         "canvas_opacity": 80,
         "video_filter_strength": 0,
         "master_neon_color": "#5be7ff",
-        "glow_blur": 7,
+        "glow_blur": 2,
         "glow_spread": 1,
-        "glow_intensity": 100,
+        "glow_intensity": 50,
         "extend_behind_header": true,
         "persist_transparent_header": true,
         "transparent_announcement_bar": true,
@@ -475,7 +475,7 @@
             "collection": "womens-collection"
           }
         },
-        "featured_collection_aRwYei": {
+        "featured_collection_mVNgrL": {
           "type": "featured_collection",
           "settings": {
             "collection": "accessories"
@@ -485,7 +485,7 @@
       "block_order": [
         "featured_collection_dR9GHM",
         "featured_collection_zwbeMh",
-        "featured_collection_aRwYei"
+        "featured_collection_mVNgrL"
       ],
       "settings": {
         "title": "Shop",
