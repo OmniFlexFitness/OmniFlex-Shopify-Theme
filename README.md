@@ -45,12 +45,14 @@ All jobs live in `.github/workflows/`.
 |---|---|---|---|
 | Shopify Theme Check | `theme-check.yml` | Advisory (see `docs/theme-check-baseline.md`) | nothing |
 | Validate JSON templates | `theme-check.yml` | **Yes** | nothing |
-| Development theme preview | `theme-check.yml` | Fails visibly if the push fails | `SHOPIFY_STORE`, `SHOPIFY_CLI_THEME_TOKEN` |
+| Development theme preview | `theme-check.yml` | Fails visibly if the push fails; skips with a notice if the token is missing | `SHOPIFY_STORE`, `SHOPIFY_CLI_THEME_TOKEN` |
 | Lighthouse CI | `theme-check.yml` | Advisory | `SHOPIFY_STORE`, `SHOPIFY_LHCI_CLIENT_ID`, `SHOPIFY_LHCI_CLIENT_SECRET` |
 | Delete PR preview theme | `theme-preview-cleanup.yml` | Runs on PR close | `SHOPIFY_STORE`, `SHOPIFY_CLI_THEME_TOKEN` |
 
 Jobs that need the store are **skipped** while `SHOPIFY_STORE` is unset.
 Lighthouse also skips itself, with a notice, until its two secrets exist.
+The preview and cleanup jobs do the same while `SHOPIFY_CLI_THEME_TOKEN` is
+missing, and on Dependabot PRs (Dependabot runs get no Actions secrets).
 
 ### Repository variables (Settings > Secrets and variables > Actions > Variables)
 
