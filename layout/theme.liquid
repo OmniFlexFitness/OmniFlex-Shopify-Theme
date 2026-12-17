@@ -408,6 +408,7 @@
         {%- endif -%}
       </style>
     {%- endif -%}
+    <script>function loadScript(a){var b=document.getElementsByTagName("head")[0],c=document.createElement("script");c.type="text/javascript",c.src="https://tracker.metricool.com/resources/be.js",c.onreadystatechange=a,c.onload=a,b.appendChild(c)}loadScript(function(){beTracker.t({hash:"477c8978b10fa55a9b627bd1dbfe89d7"})});</script>
   </head>
 
   <body class="gradient template-{{ request.page_type | handle }}{% if request.page_type == 'page' %}-{{ page.handle }}{% endif %}{% if settings.animations_hover_elements != 'none' %} animate--hover-{{ settings.animations_hover_elements }}{% endif %}">
