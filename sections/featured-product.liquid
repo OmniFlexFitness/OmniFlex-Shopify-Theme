@@ -1,4 +1,16 @@
 {%- liquid
+  assign ofx_heading_glitch = section.settings.ofx_heading_glitch | default: 'none'
+  assign ofx_heading_decode = section.settings.ofx_heading_decode | default: 'none'
+  assign ofx_button_glitch = section.settings.ofx_button_glitch | default: 'none'
+  assign ofx_fx_on = false
+  if ofx_heading_glitch != 'none' or ofx_heading_decode != 'none' or ofx_button_glitch != 'none' or section.settings.ofx_button_decode
+    assign ofx_fx_on = true
+  endif
+-%}
+{%- if ofx_fx_on -%}
+  {%- render 'ofx-glitch-assets' -%}
+{%- endif -%}
+{%- liquid
   assign product = section.settings.product
   if product == null
     assign placeholder = true
@@ -68,7 +80,7 @@
 
   {% assign variant_images = product.images | where: 'attached_to_variant?', true | map: 'src' %}
 
-  <section class="color-{{ section.settings.color_scheme }} {% if section.settings.secondary_background %}background-secondary{% else %}gradient{% endif %}">
+  <section class="color-{{ section.settings.color_scheme }} {% if section.settings.secondary_background %}background-secondary{% else %}gradient{% endif %}"{% if ofx_fx_on %} data-ofx-fx data-ofx-glitch-headings="{{ ofx_heading_glitch }}" data-ofx-decode-headings="{{ ofx_heading_decode }}" data-ofx-glitch-buttons="{{ ofx_button_glitch }}" data-ofx-decode-buttons="{% if section.settings.ofx_button_decode %}hover{% else %}none{% endif %}"{% endif %}>
     <div class="page-width section-{{ section.id }}-padding{% if section.settings.secondary_background %} isolate{% endif %}">
       <div class="featured-product product product--{{ section.settings.media_size }} grid grid--1-col gradient color-{{ section.settings.color_scheme }} product--{{ section.settings.media_position }}{% if section.settings.secondary_background == false %} isolate{% endif %} {% if product.media.size > 0 or section.settings.product == blank %}grid--2-col-tablet{% else %}product--no-media{% endif %}">
         <div class="grid__item product__media-wrapper">
@@ -1469,6 +1481,89 @@
       "unit": "px",
       "label": "t:sections.all.padding.padding_bottom",
       "default": 36
+    },
+    {
+      "type": "header",
+      "content": "Glitch & decode effects"
+    },
+    {
+      "type": "paragraph",
+      "content": "Applies to the product title and the Add to cart / Buy it now buttons. On by default. Timing and characters are set in Theme settings > Glitch & decode effects. Hidden from visitors who ask their device to reduce motion. A glitching button skips the 3D lift hover tilt."
+    },
+    {
+      "type": "select",
+      "id": "ofx_heading_decode",
+      "label": "Heading decode",
+      "info": "The product title decodes once as it scrolls into view.",
+      "options": [
+        {
+          "value": "none",
+          "label": "Off"
+        },
+        {
+          "value": "view",
+          "label": "When scrolled into view"
+        },
+        {
+          "value": "hover",
+          "label": "On hover"
+        }
+      ],
+      "default": "view"
+    },
+    {
+      "type": "select",
+      "id": "ofx_heading_glitch",
+      "label": "Heading glitch on hover",
+      "options": [
+        {
+          "value": "none",
+          "label": "Off"
+        },
+        {
+          "value": "chromatic-text",
+          "label": "Chromatic"
+        },
+        {
+          "value": "rgb-split",
+          "label": "RGB split"
+        },
+        {
+          "value": "flicker",
+          "label": "Flicker"
+        }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "select",
+      "id": "ofx_button_glitch",
+      "label": "Glitch on all buttons",
+      "options": [
+        {
+          "value": "none",
+          "label": "Off"
+        },
+        {
+          "value": "slice",
+          "label": "Slice"
+        },
+        {
+          "value": "rgb-split",
+          "label": "RGB split"
+        },
+        {
+          "value": "chromatic-box",
+          "label": "Chromatic"
+        }
+      ],
+      "default": "slice"
+    },
+    {
+      "type": "checkbox",
+      "id": "ofx_button_decode",
+      "label": "Decode all button labels on hover",
+      "default": true
     }
   ],
   "presets": [
