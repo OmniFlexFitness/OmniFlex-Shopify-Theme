@@ -568,13 +568,34 @@
   }
 
   var scanQueued = false;
+  /**
+   * Run work when the main thread is idle, so tagging never competes with
+   * page load (Lighthouse showed the scan running during load). Falls back
+   * to a short timeout where requestIdleCallback is missing (Safari).
+   */
+  function whenIdle(fn, timeout) {
+    if ('requestIdleCallback' in window) {
+      window.requestIdleCallback(fn, { timeout: timeout });
+    } else {
+      setTimeout(fn, 200);
+    }
+  }
+
+  // Page changes (theme editor, cart drawer, quick views, apps) can arrive
+  // in bursts: batch them into one rescan 150 ms after the last change.
+  var scanTimer = null;
   function queueScan() {
-    if (scanQueued) return;
-    scanQueued = true;
-    requestAnimationFrame(function () {
-      scanQueued = false;
-      scan();
-    });
+    clearTimeout(scanTimer);
+    scanTimer = setTimeout(function () {
+      scanTimer = null;
+      if (!scanQueued) {
+        scanQueued = true;
+        whenIdle(function () {
+          scanQueued = false;
+          scan();
+        }, 1000);
+      }
+    }, 150);
   }
 
   function init() {
@@ -602,9 +623,13 @@
 
   window.OmniFlexGlitch = { scan: scan, bindGlitch: bindGlitch, bindScramble: bindScramble };
 
+  function start() {
+    whenIdle(init, 2000);
+  }
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
+    document.addEventListener('DOMContentLoaded', start);
   } else {
-    init();
+    start();
   }
 })();
