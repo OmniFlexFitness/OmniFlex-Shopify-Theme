@@ -1,6 +1,7 @@
 {% comment %}
   Loads the glitch + decode effects (issue #39): theme-setting defaults,
-  assets/ofx-glitch.css and assets/ofx-glitch.js.
+  assets/ofx-glitch.css and assets/ofx-glitch.js. The slice glitch's library,
+  assets/powerglitch.min.js, is loaded by ofx-glitch.js only when needed.
 
   Render it only where an effect is on: from a section whose glitch or
   decode setting is enabled, or from layout/theme.liquid when site-wide link
@@ -15,16 +16,19 @@
   window.OmniFlexNeonConfig = window.OmniFlexNeonConfig || {
     glitch: {
       duration: {{ settings.ofx_glitch_duration | default: 800 | json }},
-      slices: {{ settings.ofx_glitch_slices | default: 5 | json }},
-      velocity: {{ settings.ofx_glitch_velocity | default: 28 | json }},
+      slices: {{ settings.ofx_glitch_slices | default: 6 | json }},
+      speed: {{ settings.ofx_glitch_speed | default: 15 | json }},
+      hue: {% if settings.ofx_glitch_hue == false %}false{% else %}true{% endif %},
+      shake: {% if settings.ofx_glitch_shake %}true{% else %}false{% endif %},
       trigger: {{ settings.ofx_glitch_trigger | default: 'hover' | json }}
     },
     decode: {
       charset: {{ settings.ofx_decode_charset | default: 'mixed' | json }},
-      duration: {{ settings.ofx_decode_duration | default: 1000 | json }},
+      duration: {{ settings.ofx_decode_duration | default: 650 | json }},
       color: {{ settings.ofx_decode_color | default: 'rotate' | json }},
       replay: {% if settings.ofx_decode_replay %}'always'{% else %}'once'{% endif %}
     },
+    powerGlitchUrl: {{ 'powerglitch.min.js' | asset_url | json }},
     decodeLinks: {% if settings.ofx_decode_links %}true{% else %}false{% endif %},
     glitchSelector: {{ settings.ofx_glitch_selector | default: '' | json }},
     decodeSelector: {{ settings.ofx_decode_selector | default: '' | json }}

@@ -1570,6 +1570,10 @@
         "content": "Glitch"
       },
       {
+        "type": "paragraph",
+        "content": "The slice glitch uses PowerGlitch (github.com/7PH/powerglitch, MIT). It loads only on pages that use it."
+      },
+      {
         "type": "range",
         "id": "ofx_glitch_duration",
         "label": "Glitch duration",
@@ -1582,21 +1586,35 @@
       {
         "type": "range",
         "id": "ofx_glitch_slices",
-        "label": "Slice glitch: number of bands",
+        "label": "Slice glitch: number of slices",
         "min": 1,
-        "max": 8,
+        "max": 20,
         "step": 1,
-        "default": 5
+        "default": 6
       },
       {
         "type": "range",
-        "id": "ofx_glitch_velocity",
-        "label": "Slice glitch: band offset",
-        "min": 4,
-        "max": 60,
-        "step": 2,
-        "unit": "px",
-        "default": 28
+        "id": "ofx_glitch_speed",
+        "label": "Slice glitch: slice changes per second",
+        "info": "How often the slices jump to a new position. PowerGlitch's default is 15.",
+        "min": 5,
+        "max": 40,
+        "step": 1,
+        "default": 15
+      },
+      {
+        "type": "checkbox",
+        "id": "ofx_glitch_hue",
+        "label": "Slice glitch: shift slice colors",
+        "info": "Hue-rotates each slice, PowerGlitch's default look. Off keeps the slices in the element's own colors.",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "ofx_glitch_shake",
+        "label": "Slice glitch: shake the element",
+        "info": "PowerGlitch's shake moves the whole button while it glitches. Off by default: a moving call to action can hurt conversion and accessibility.",
+        "default": false
       },
       {
         "type": "select",
@@ -1640,11 +1658,12 @@
         "type": "range",
         "id": "ofx_decode_duration",
         "label": "Decode duration",
+        "info": "Keep it shorter than Glitch duration, so a button's label settles before its glitch ends.",
         "min": 300,
         "max": 2500,
         "step": 50,
         "unit": "ms",
-        "default": 1000
+        "default": 650
       },
       {
         "type": "select",
