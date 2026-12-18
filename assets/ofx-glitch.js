@@ -13,8 +13,15 @@
  *   data-scramble                    element plays the decode (text scramble)
  *   data-scramble-trigger="..."      hover (default) | view (first time it scrolls into view)
  *   data-scramble-charset="..."      mixed | blocks | symbols | binary | hex | katakana
- *   data-scramble-duration="400"     ms
+ *   data-scramble-duration="1000"    ms
  *   data-scramble-replay="always"    replay on every hover (default: once)
+ *
+ * Site-wide link decode (Theme settings > Glitch & decode effects >
+ * "Decode text links on hover", on by default): every text link and
+ * link-styled control decodes on hover, except titles (anything inside
+ * h1-h6 or a card heading), buttons (they have their own settings),
+ * icon-only links, the logo and links that wrap onto several lines.
+ * data-ofx-no-decode on an element or ancestor opts it out.
  *
  * Section scopes: a wrapper with data-ofx-fx tags its own descendants:
  *   data-ofx-glitch-buttons="slice"       every .button inside glitches with that type
@@ -54,6 +61,12 @@
   var BUTTON_SELECTOR = '.button, .shopify-payment-button__button--unbranded';
   var HEADING_SELECTOR = 'h1, h2, h3';
   var INTERACTIVE_SELECTOR = 'a, button, [role="button"], input, select, textarea, summary';
+  var LINK_SELECTOR = 'a[href], summary.header__menu-item, summary.menu-drawer__menu-item, .link';
+  var LINK_EXCLUDE =
+    '.button, h1, h2, h3, h4, h5, h6, .card__heading, .header__heading, .header__heading-link, ' +
+    '.skip-to-content-link, .shopify-payment-button, [data-pg-slice], .scramble-overlay, [data-ofx-no-decode]';
+  // Text inside these never counts as a link's visible label.
+  var HIDDEN_TEXT = '.visually-hidden, svg, script, style, template, [hidden], .scramble-overlay, .loading__spinner';
 
   var reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -87,13 +100,10 @@
   function decodeConfig(el) {
     var global = config().decode || {};
     var charsetName = cascadeAttr(el, 'data-scramble-charset') || global.charset || 'mixed';
-    var duration = positiveInt(cascadeAttr(el, 'data-scramble-duration') || global.duration, 400);
     return {
       charset: CHARSETS[charsetName] || CHARSETS.mixed,
       colorMode: cascadeAttr(el, 'data-scramble-color') || global.color || 'rotate',
-      // Frame budget is tuned for ~400ms; longer durations spread the
-      // scramble over proportionally more frames.
-      frameScale: duration / 400,
+      duration: positiveInt(cascadeAttr(el, 'data-scramble-duration') || global.duration, 1000),
     };
   }
 
@@ -110,54 +120,93 @@
     return colors.length ? colors : ['#0aeaed', '#fa0dfd', '#b9b0ff', '#ff2d55'];
   }
 
+  /**
+   * Text of an element as a visitor sees it: skips screen-reader-only text,
+   * icons and our own overlay, and collapses whitespace.
+   */
+  function visibleText(el) {
+    var text = '';
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    var node;
+    while ((node = walker.nextNode())) {
+      var parent = node.parentElement;
+      if (parent && parent !== el && parent.closest(HIDDEN_TEXT) && el.contains(parent.closest(HIDDEN_TEXT))) continue;
+      text += node.nodeValue;
+    }
+    return text.replace(/\s+/g, ' ').trim();
+  }
+
+  /**
+   * Time-based decode, so it runs at the same speed on 60 Hz and 120 Hz
+   * screens. Each character starts scrambling within the first ~45% of the
+   * run and locks in by the end; a scrambling character swaps glyph (and
+   * color) every 40-90 ms, slow enough to read as a cipher, not as noise.
+   */
   function runScramble(overlay, text, cfg, colors) {
     return new Promise(function (resolve) {
+      var D = cfg.duration;
       var queue = [];
-      var fs = cfg.frameScale;
       for (var i = 0; i < text.length; i++) {
-        var start = Math.floor(Math.random() * 8 * fs);
+        var start = Math.random() * 0.45 * D;
         queue.push({
           to: text[i],
           start: start,
-          end: start + Math.floor(Math.random() * 8 * fs) + Math.round(4 * fs),
+          end: Math.min(D, start + 0.25 * D + Math.random() * 0.3 * D),
           glyph: '',
+          color: '',
+          swapAt: 0,
         });
       }
-      var frame = 0;
+      // Stretch the timeline so the last character locks in exactly at the
+      // configured duration (random ends alone finish early on short words).
+      var lastEnd = 0;
+      queue.forEach(function (entry) {
+        if (!/\s/.test(entry.to)) lastEnd = Math.max(lastEnd, entry.end);
+      });
+      if (lastEnd > 0) {
+        queue.forEach(function (entry) {
+          entry.start *= D / lastEnd;
+          entry.end *= D / lastEnd;
+        });
+      }
+      var t0 = performance.now();
 
-      function paint() {
+      function pick(entry, now) {
+        entry.glyph = cfg.charset.charAt(Math.floor(Math.random() * cfg.charset.length));
+        entry.color = colors[Math.floor(Math.random() * colors.length)];
+        entry.swapAt = now + 40 + Math.random() * 50;
+      }
+
+      function paint(now) {
+        var t = now - t0;
         // Text nodes and spans only (never innerHTML), so characters such
         // as < or & in the source copy cannot become markup.
         var fragment = document.createDocumentFragment();
         var done = 0;
         for (var q = 0; q < queue.length; q++) {
           var entry = queue[q];
-          if (frame >= entry.end || /\s/.test(entry.to)) {
+          if (t >= entry.end || /\s/.test(entry.to)) {
             done++;
             fragment.appendChild(document.createTextNode(entry.to));
-          } else if (frame >= entry.start) {
-            if (!entry.glyph || Math.random() < 0.28) {
-              entry.glyph = cfg.charset.charAt(Math.floor(Math.random() * cfg.charset.length));
-            }
-            var span = document.createElement('span');
-            span.style.color = colors[Math.floor(Math.random() * colors.length)];
-            span.textContent = entry.glyph;
-            fragment.appendChild(span);
-          } else {
-            // Not started yet: show a glyph so the word reads as "encrypted".
-            fragment.appendChild(document.createTextNode(cfg.charset.charAt(q % cfg.charset.length)));
+            continue;
           }
+          if (!entry.glyph || now >= entry.swapAt) pick(entry, now);
+          var span = document.createElement('span');
+          // Not started yet: a dim glyph, so the word reads as "encrypted".
+          span.style.color = t >= entry.start ? entry.color : 'currentColor';
+          if (t < entry.start) span.style.opacity = '0.45';
+          span.textContent = entry.glyph;
+          fragment.appendChild(span);
         }
         overlay.textContent = '';
         overlay.appendChild(fragment);
         if (done === queue.length) {
           resolve();
         } else {
-          frame++;
           requestAnimationFrame(paint);
         }
       }
-      paint();
+      paint(t0);
     });
   }
 
@@ -165,11 +214,9 @@
     if (el.hasAttribute('data-scramble-bound')) return;
     el.setAttribute('data-scramble-bound', '');
 
-    var overlay = document.createElement('span');
-    overlay.className = 'scramble-overlay';
-    overlay.setAttribute('aria-hidden', 'true');
-    el.appendChild(overlay);
-
+    // The overlay is created on first play, so tagging every link on a page
+    // adds no DOM until a visitor actually hovers one.
+    var overlay = null;
     var animating = false;
     var played = false;
     var trigger = cascadeAttr(el, 'data-scramble-trigger') || 'hover';
@@ -181,14 +228,19 @@
       played = true;
       animating = true;
 
-      var text = '';
-      el.childNodes.forEach(function (node) {
-        if (node !== overlay) text += node.textContent || '';
-      });
-      text = text.replace(/\s+/g, ' ').trim();
-      if (!text) {
+      var text = visibleText(el);
+      // An inline link that wraps onto several lines has no single box to
+      // draw over; leave it alone rather than misplace the overlay.
+      if (!text || el.getClientRects().length > 1) {
+        played = false;
         animating = false;
         return;
+      }
+      if (!overlay) {
+        overlay = document.createElement('span');
+        overlay.className = 'scramble-overlay';
+        overlay.setAttribute('aria-hidden', 'true');
+        el.appendChild(overlay);
       }
 
       var cfg = decodeConfig(el);
@@ -198,14 +250,19 @@
       if (styles.display.indexOf('flex') !== -1) {
         overlay.style.display = 'flex';
         overlay.style.alignItems = 'center';
-        overlay.style.justifyContent = styles.justifyContent === 'normal' ? 'center' : styles.justifyContent;
+        overlay.style.justifyContent =
+          styles.justifyContent !== 'normal' ? styles.justifyContent : isButtonLike(el) ? 'center' : 'flex-start';
       }
       overlay.style.color = styles.color;
       overlay.style.textShadow = styles.textShadow;
+      // Keep the underline visible while the real text is transparent.
+      var underline = el.style.textDecorationColor;
+      el.style.textDecorationColor = styles.textDecorationColor;
       el.classList.add('is-scrambling');
 
       runScramble(overlay, text, cfg, decodeColors(el, cfg.colorMode)).then(function () {
         el.classList.remove('is-scrambling');
+        el.style.textDecorationColor = underline;
         overlay.textContent = '';
         overlay.removeAttribute('style');
         animating = false;
@@ -250,10 +307,9 @@
     return {
       type: type,
       trigger: trigger,
-      duration: positiveInt(el.getAttribute('data-fx-glitch-duration') || global.duration, 400),
-      slices: Math.min(8, positiveInt(el.getAttribute('data-fx-glitch-slices') || global.slices, 3)),
-      velocity: positiveInt(el.getAttribute('data-fx-glitch-velocity') || global.velocity, 18),
-      steps: 12,
+      duration: positiveInt(el.getAttribute('data-fx-glitch-duration') || global.duration, 800),
+      slices: Math.min(8, positiveInt(el.getAttribute('data-fx-glitch-slices') || global.slices, 5)),
+      velocity: positiveInt(el.getAttribute('data-fx-glitch-velocity') || global.velocity, 28),
     };
   }
 
@@ -346,14 +402,19 @@
       var clone = i === 0 ? template : template.cloneNode(true);
       slices.push(clone);
     }
-    slices.forEach(function (clone) {
+    slices.forEach(function (clone, n) {
+      // Alternate the two scheme neon colors so bands show even on outline
+      // (transparent) buttons; see [data-pg-slice-tone] in ofx-glitch.css.
+      clone.setAttribute('data-pg-slice-tone', n % 2 === 0 ? '1' : '2');
       el.appendChild(clone);
     });
+    // The real label gets an RGB split for the run (CSS .is-glitching).
+    el.classList.add('is-glitching');
 
     var start = performance.now();
-    var stepLength = cfg.duration / cfg.steps;
+    var stepLength = 55; // re-randomise the bands about 18 times a second
     var lastStep = -1;
-    var glitchEnd = 0.6; // bands slip for the first 60% of the run, then settle
+    var glitchEnd = 0.85; // bands slip for 85% of the run, then settle
 
     function tick(now) {
       var elapsed = now - start;
@@ -362,6 +423,7 @@
         slices.forEach(function (s) {
           s.remove();
         });
+        el.classList.remove('is-glitching');
         el.style.position = originalPosition;
         onComplete();
         return;
@@ -371,14 +433,16 @@
         lastStep = step;
         var active = progress < glitchEnd;
         slices.forEach(function (s) {
-          if (!active || Math.random() < 0.18) {
+          if (!active || Math.random() < 0.15) {
             s.style.clipPath = 'inset(100%)';
             s.style.transform = 'translateX(0)';
             return;
           }
+          // Mostly thin bands, with an occasional thick, far-shifted one.
+          var big = Math.random() < 0.2;
           var top = Math.random();
-          var height = 0.05 + Math.random() * 0.1;
-          var offset = (Math.random() - 0.5) * 2 * cfg.velocity;
+          var height = big ? 0.2 + Math.random() * 0.18 : 0.06 + Math.random() * 0.14;
+          var offset = (Math.random() - 0.5) * 2 * cfg.velocity * (big ? 1.4 : 1);
           s.style.clipPath =
             'inset(' + (top * 100).toFixed(2) + '% 0 ' + Math.max(0, (1 - top - height) * 100).toFixed(2) + '% 0)';
           s.style.transform = 'translateX(' + offset.toFixed(2) + 'px)';
@@ -481,8 +545,21 @@
     });
   }
 
+  /** Theme setting: decode every text link on hover (see header comment). */
+  function applyLinkDecode() {
+    if (!config().decodeLinks) return;
+    tagEach(document, LINK_SELECTOR, function (el) {
+      if (el.hasAttribute('data-scramble') || el.closest(LINK_EXCLUDE)) return;
+      if (el.querySelector('img, picture, video, h1, h2, h3, h4, h5, h6, .card__heading')) return;
+      if (!visibleText(el)) return;
+      tag(el, 'data-scramble');
+      tag(el, 'data-scramble-trigger', 'hover');
+    });
+  }
+
   function scan() {
     applySelectorOptIns();
+    applyLinkDecode();
     applyScopes();
     // Glitch first: it may wrap an element's children (glitchTarget), which
     // must happen before the decode overlay is appended.

@@ -15,7 +15,7 @@
 :root {
   --ofx-glitch-color-1: 10, 234, 237; /* --of-neon-cyan */
   --ofx-glitch-color-2: 250, 13, 253; /* --of-neon-magenta */
-  --ofx-glitch-duration: 400ms;
+  --ofx-glitch-duration: 800ms;
 }
 
 [class*=' color-'],
@@ -67,8 +67,11 @@ button > .scramble-overlay {
   text-shadow: none !important;
 }
 
-/* Inline markup inside a heading (em, strong, links) keeps its own color. */
-[data-scramble].is-scrambling > :not(.scramble-overlay) {
+/* Child elements with their own text (em, strong, a menu item's span) are
+   hidden too. Icons (a link's arrow, a menu caret) stay visible, and so do
+   slice-glitch bands: a button with both effects runs them together, and
+   hiding the bands here made the glitch invisible for the whole decode. */
+[data-scramble].is-scrambling > :not(.scramble-overlay):not([data-pg-slice]):not(svg):not(.svg-wrapper):not(.icon) {
   visibility: hidden;
 }
 
@@ -88,29 +91,29 @@ button > .scramble-overlay {
   }
   12% {
     clip-path: inset(44% 0 42% 0);
-    transform: translateX(-2px);
-    text-shadow: 2px 0 rgba(var(--ofx-glitch-color-1), 0.85), -2px 0 rgba(var(--ofx-glitch-color-2), 0.85);
+    transform: translateX(-4px);
+    text-shadow: 4px 0 rgba(var(--ofx-glitch-color-1), 0.85), -4px 0 rgba(var(--ofx-glitch-color-2), 0.85);
     filter: brightness(1.1);
   }
   16% {
     clip-path: inset(0 0 0 0);
-    transform: translateX(1px);
-    text-shadow: -1px 0 rgba(var(--ofx-glitch-color-1), 0.6), 1px 0 rgba(var(--ofx-glitch-color-2), 0.6);
+    transform: translateX(2px);
+    text-shadow: -2px 0 rgba(var(--ofx-glitch-color-1), 0.6), 2px 0 rgba(var(--ofx-glitch-color-2), 0.6);
   }
   32% {
     clip-path: inset(12% 0 70% 0);
-    transform: translateX(-1px);
-    text-shadow: 2px 0 rgba(var(--ofx-glitch-color-1), 0.8), -2px 0 rgba(var(--ofx-glitch-color-2), 0.8);
+    transform: translateX(-2px);
+    text-shadow: 4px 0 rgba(var(--ofx-glitch-color-1), 0.8), -4px 0 rgba(var(--ofx-glitch-color-2), 0.8);
   }
   58% {
     clip-path: inset(65% 0 8% 0);
-    transform: translateX(2px);
-    text-shadow: -2px 0 rgba(var(--ofx-glitch-color-1), 0.75), 2px 0 rgba(var(--ofx-glitch-color-2), 0.75);
+    transform: translateX(4px);
+    text-shadow: -4px 0 rgba(var(--ofx-glitch-color-1), 0.75), 4px 0 rgba(var(--ofx-glitch-color-2), 0.75);
   }
   62% {
     clip-path: inset(0 0 0 0);
     transform: translateX(0);
-    text-shadow: 1px 0 rgba(var(--ofx-glitch-color-1), 0.3), -1px 0 rgba(var(--ofx-glitch-color-2), 0.3);
+    text-shadow: 2px 0 rgba(var(--ofx-glitch-color-1), 0.3), -2px 0 rgba(var(--ofx-glitch-color-2), 0.3);
   }
 }
 
@@ -125,23 +128,23 @@ button > .scramble-overlay {
   }
   15% {
     clip-path: inset(42% 0 44% 0);
-    transform: translateX(-2px);
-    filter: drop-shadow(2px 0 rgba(var(--ofx-glitch-color-1), 0.7)) drop-shadow(-2px 0 rgba(var(--ofx-glitch-color-2), 0.7));
+    transform: translateX(-4px);
+    filter: drop-shadow(4px 0 rgba(var(--ofx-glitch-color-1), 0.7)) drop-shadow(-4px 0 rgba(var(--ofx-glitch-color-2), 0.7));
   }
   18% {
     clip-path: inset(0 0 0 0);
-    transform: translateX(1px);
-    filter: drop-shadow(-1px 0 rgba(var(--ofx-glitch-color-1), 0.45)) drop-shadow(1px 0 rgba(var(--ofx-glitch-color-2), 0.45));
+    transform: translateX(2px);
+    filter: drop-shadow(-2px 0 rgba(var(--ofx-glitch-color-1), 0.45)) drop-shadow(2px 0 rgba(var(--ofx-glitch-color-2), 0.45));
   }
   40% {
     clip-path: inset(15% 0 65% 0);
-    transform: translateX(-1px);
-    filter: drop-shadow(2px 0 rgba(var(--ofx-glitch-color-1), 0.65)) drop-shadow(-2px 0 rgba(var(--ofx-glitch-color-2), 0.65));
+    transform: translateX(-2px);
+    filter: drop-shadow(4px 0 rgba(var(--ofx-glitch-color-1), 0.65)) drop-shadow(-4px 0 rgba(var(--ofx-glitch-color-2), 0.65));
   }
   68% {
     clip-path: inset(60% 0 8% 0);
-    transform: translateX(2px);
-    filter: drop-shadow(-2px 0 rgba(var(--ofx-glitch-color-1), 0.6)) drop-shadow(2px 0 rgba(var(--ofx-glitch-color-2), 0.6));
+    transform: translateX(4px);
+    filter: drop-shadow(-4px 0 rgba(var(--ofx-glitch-color-1), 0.6)) drop-shadow(4px 0 rgba(var(--ofx-glitch-color-2), 0.6));
   }
 }
 
@@ -154,22 +157,22 @@ button > .scramble-overlay {
     transform: translateX(0);
   }
   20% {
-    text-shadow: 6px 0 rgba(var(--ofx-glitch-color-1), 0.95), -6px 0 rgba(var(--ofx-glitch-color-2), 0.95);
-    filter: drop-shadow(6px 0 rgba(var(--ofx-glitch-color-1), 0.5)) drop-shadow(-6px 0 rgba(var(--ofx-glitch-color-2), 0.5));
-    transform: translateX(-1px);
+    text-shadow: 9px 0 rgba(var(--ofx-glitch-color-1), 0.95), -9px 0 rgba(var(--ofx-glitch-color-2), 0.95);
+    filter: drop-shadow(9px 0 rgba(var(--ofx-glitch-color-1), 0.5)) drop-shadow(-9px 0 rgba(var(--ofx-glitch-color-2), 0.5));
+    transform: translateX(-2px);
   }
   40% {
-    text-shadow: -5px 0 rgba(var(--ofx-glitch-color-1), 0.85), 5px 0 rgba(var(--ofx-glitch-color-2), 0.85);
-    filter: drop-shadow(-5px 0 rgba(var(--ofx-glitch-color-1), 0.45)) drop-shadow(5px 0 rgba(var(--ofx-glitch-color-2), 0.45));
-    transform: translateX(2px);
+    text-shadow: -8px 0 rgba(var(--ofx-glitch-color-1), 0.85), 8px 0 rgba(var(--ofx-glitch-color-2), 0.85);
+    filter: drop-shadow(-8px 0 rgba(var(--ofx-glitch-color-1), 0.45)) drop-shadow(8px 0 rgba(var(--ofx-glitch-color-2), 0.45));
+    transform: translateX(3px);
   }
   60% {
-    text-shadow: 4px 0 rgba(var(--ofx-glitch-color-1), 0.9), -4px 0 rgba(var(--ofx-glitch-color-2), 0.9);
+    text-shadow: 6px 0 rgba(var(--ofx-glitch-color-1), 0.9), -6px 0 rgba(var(--ofx-glitch-color-2), 0.9);
     filter: none;
-    transform: translateX(-1px);
+    transform: translateX(-2px);
   }
   80% {
-    text-shadow: 2px 0 rgba(var(--ofx-glitch-color-1), 0.5), -2px 0 rgba(var(--ofx-glitch-color-2), 0.5);
+    text-shadow: 3px 0 rgba(var(--ofx-glitch-color-1), 0.5), -3px 0 rgba(var(--ofx-glitch-color-2), 0.5);
     transform: translateX(0);
   }
 }
@@ -257,6 +260,45 @@ button > .scramble-overlay {
   display: inline-block;
 }
 
+/* Slice bands: alternate the scheme's two neon colors so bands read as a
+   glitch even on outline (transparent) buttons, with an RGB split on each
+   band's copy of the label. */
+[data-pg-slice-tone='1'] {
+  background: rgba(var(--ofx-glitch-color-1), 0.45) !important;
+  color: #fff !important;
+  text-shadow: -3px 0 rgba(var(--ofx-glitch-color-2), 0.95), 3px 0 rgba(var(--ofx-glitch-color-1), 0.95) !important;
+}
+
+[data-pg-slice-tone='2'] {
+  background: rgba(var(--ofx-glitch-color-2), 0.45) !important;
+  color: #fff !important;
+  text-shadow: 3px 0 rgba(var(--ofx-glitch-color-1), 0.95), -3px 0 rgba(var(--ofx-glitch-color-2), 0.95) !important;
+}
+
+/* The real label splits into its two neon channels while bands slip. */
+@keyframes ofx-fx-label-split {
+  0%,
+  100% {
+    text-shadow: none;
+  }
+  15% {
+    text-shadow: 4px 0 rgba(var(--ofx-glitch-color-1), 0.9), -4px 0 rgba(var(--ofx-glitch-color-2), 0.9);
+  }
+  35% {
+    text-shadow: -3px 0 rgba(var(--ofx-glitch-color-1), 0.85), 3px 0 rgba(var(--ofx-glitch-color-2), 0.85);
+  }
+  60% {
+    text-shadow: 2px 0 rgba(var(--ofx-glitch-color-1), 0.7), -2px 0 rgba(var(--ofx-glitch-color-2), 0.7);
+  }
+  85% {
+    text-shadow: -1px 0 rgba(var(--ofx-glitch-color-1), 0.5), 1px 0 rgba(var(--ofx-glitch-color-2), 0.5);
+  }
+}
+
+.is-glitching {
+  animation: ofx-fx-label-split var(--ofx-glitch-duration) steps(12, end);
+}
+
 /* Slice clones copy the whole element; Dawn's .button::before/::after
    chrome (shadow, sweep, inner ring) would ghost inside every band. */
 [data-pg-slice='true']::before,
@@ -269,6 +311,10 @@ button > .scramble-overlay {
   [data-fx-glitch-type],
   [data-fx-glitch-type]:hover,
   [data-fx-glitch-type]:focus-visible {
+    animation: none !important;
+  }
+
+  .is-glitching {
     animation: none !important;
   }
 
