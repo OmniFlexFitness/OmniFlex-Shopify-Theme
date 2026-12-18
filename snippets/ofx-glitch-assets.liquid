@@ -30,5 +30,10 @@
     decodeSelector: {{ settings.ofx_decode_selector | default: '' | json }}
   };
 </script>
-{{ 'ofx-glitch.css' | asset_url | stylesheet_tag }}
+{%- comment -%}
+  Not render-blocking: the styles only matter once a visitor hovers, scrolls
+  or the runtime tags an element, all after first paint (Dawn's own pattern).
+{%- endcomment -%}
+<link rel="stylesheet" href="{{ 'ofx-glitch.css' | asset_url }}" media="print" onload="this.media='all'">
+<noscript>{{ 'ofx-glitch.css' | asset_url | stylesheet_tag }}</noscript>
 <script src="{{ 'ofx-glitch.js' | asset_url }}" defer="defer"></script>
