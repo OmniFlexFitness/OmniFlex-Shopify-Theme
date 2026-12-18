@@ -1,0 +1,339 @@
+{% comment %}
+  Neon button group (issue #39, part b): an optional heading and a row of
+  buttons with optional glitch and decode effects. The neon look comes from
+  the color scheme and the theme's neon button glow (Theme settings > Buttons);
+  each button can take its own color scheme. Effect files load only when an
+  effect is on.
+{% endcomment %}
+{{ 'section-neon-button-group.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign heading_glitch = section.settings.heading_glitch | default: 'none'
+  assign heading_decode = section.settings.heading_decode | default: 'none'
+  assign default_glitch = section.settings.button_glitch | default: 'none'
+
+  assign fx_on = false
+  if heading_glitch != 'none' or heading_decode != 'none'
+    assign fx_on = true
+  endif
+  for block in section.blocks
+    assign b_glitch = block.settings.glitch | default: 'section'
+    if b_glitch == 'section'
+      assign b_glitch = default_glitch
+    endif
+    assign b_decode = block.settings.decode | default: 'section'
+    if b_glitch != 'none' or b_decode == 'on'
+      assign fx_on = true
+    elsif b_decode == 'section' and section.settings.button_decode
+      assign fx_on = true
+    endif
+  endfor
+-%}
+{%- if fx_on -%}
+  {%- render 'ofx-glitch-assets' -%}
+{%- endif -%}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+<div
+  class="neon-button-group color-{{ section.settings.color_scheme }} gradient{% if section.settings.stack_mobile %} neon-button-group--stack-mobile{% endif %}"
+  style="--nbg-justify: {{ section.settings.alignment }}; --nbg-heading-align: {{ section.settings.heading_alignment }}; --nbg-gap: {{ section.settings.button_gap }}px;"
+  {% if fx_on %}
+    data-ofx-fx
+    data-ofx-glitch-headings="{{ heading_glitch }}"
+    data-ofx-decode-headings="{{ heading_decode }}"
+  {% endif %}
+>
+  <div class="page-width section-{{ section.id }}-padding">
+    {%- if section.settings.heading != blank -%}
+      <h2
+        class="neon-button-group__heading inline-richtext {{ section.settings.heading_size }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+        {% if settings.animations_reveal_on_scroll %}
+          data-cascade
+        {% endif %}
+      >
+        {{ section.settings.heading }}
+      </h2>
+    {%- endif -%}
+
+    <div class="neon-button-group__buttons">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign b_glitch = block.settings.glitch | default: 'section'
+          if b_glitch == 'section'
+            assign b_glitch = default_glitch
+          endif
+          assign b_decode = false
+          assign b_decode_setting = block.settings.decode | default: 'section'
+          if b_decode_setting == 'on'
+            assign b_decode = true
+          elsif b_decode_setting == 'section' and section.settings.button_decode
+            assign b_decode = true
+          endif
+        -%}
+        {%- comment -%} Keep an empty block selectable in the theme editor only. {%- endcomment -%}
+        {%- if block.settings.label == blank and request.design_mode != true -%}
+          {%- continue -%}
+        {%- endif -%}
+        <div
+          class="neon-button-group__item{% if block.settings.own_color_scheme %} neon-button-group__item--scheme color-{{ block.settings.color_scheme }}{% endif %}"
+          {{ block.shopify_attributes }}
+        >
+          {%- render 'neon-button',
+            label: block.settings.label,
+            link: block.settings.link,
+            style: block.settings.style,
+            glitch: b_glitch,
+            decode: b_decode,
+            new_tab: block.settings.new_tab
+          -%}
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Neon button group",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Buttons take their neon glow from the color scheme and Theme settings > Buttons > Neon glow. Glitch timing and decode characters are set in Theme settings > Glitch & decode effects."
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Power up"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "Heading size",
+      "options": [
+        { "value": "h2", "label": "Small" },
+        { "value": "h1", "label": "Medium" },
+        { "value": "h0", "label": "Large" }
+      ],
+      "default": "h1"
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "Heading alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Button alignment",
+      "options": [
+        { "value": "flex-start", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "flex-end", "label": "Right" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "button_gap",
+      "label": "Gap between buttons",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "checkbox",
+      "id": "stack_mobile",
+      "label": "Stack buttons full width on mobile",
+      "default": true
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "Effects"
+    },
+    {
+      "type": "paragraph",
+      "content": "Hidden from visitors who ask their device to reduce motion. Each button can override the button effects."
+    },
+    {
+      "type": "select",
+      "id": "heading_decode",
+      "label": "Heading decode",
+      "options": [
+        { "value": "none", "label": "Off" },
+        { "value": "view", "label": "When scrolled into view" },
+        { "value": "hover", "label": "On hover" }
+      ],
+      "default": "view"
+    },
+    {
+      "type": "select",
+      "id": "heading_glitch",
+      "label": "Heading glitch on hover",
+      "options": [
+        { "value": "none", "label": "Off" },
+        { "value": "chromatic-text", "label": "Chromatic" },
+        { "value": "rgb-split", "label": "RGB split" },
+        { "value": "flicker", "label": "Flicker" }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "select",
+      "id": "button_glitch",
+      "label": "Button glitch",
+      "options": [
+        { "value": "none", "label": "Off" },
+        { "value": "slice", "label": "Slice" },
+        { "value": "rgb-split", "label": "RGB split" },
+        { "value": "chromatic-box", "label": "Chromatic" }
+      ],
+      "default": "slice"
+    },
+    {
+      "type": "checkbox",
+      "id": "button_decode",
+      "label": "Decode button labels on hover",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.padding.section_padding_heading"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_top",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_bottom",
+      "default": 52
+    }
+  ],
+  "blocks": [
+    {
+      "type": "button",
+      "name": "Button",
+      "limit": 6,
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Shop now"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "checkbox",
+          "id": "new_tab",
+          "label": "Open link in a new tab",
+          "default": false
+        },
+        {
+          "type": "select",
+          "id": "style",
+          "label": "Style",
+          "options": [
+            { "value": "fill", "label": "Filled" },
+            { "value": "outline", "label": "Outline" }
+          ],
+          "default": "fill"
+        },
+        {
+          "type": "checkbox",
+          "id": "own_color_scheme",
+          "label": "Use its own color scheme",
+          "info": "Gives this button its own neon color, glow and glitch colors.",
+          "default": false
+        },
+        {
+          "type": "color_scheme",
+          "id": "color_scheme",
+          "label": "Button color scheme",
+          "default": "scheme-1"
+        },
+        {
+          "type": "select",
+          "id": "glitch",
+          "label": "Glitch",
+          "options": [
+            { "value": "section", "label": "Same as section" },
+            { "value": "none", "label": "Off" },
+            { "value": "slice", "label": "Slice" },
+            { "value": "rgb-split", "label": "RGB split" },
+            { "value": "chromatic-box", "label": "Chromatic" }
+          ],
+          "default": "section"
+        },
+        {
+          "type": "select",
+          "id": "decode",
+          "label": "Decode label on hover",
+          "options": [
+            { "value": "section", "label": "Same as section" },
+            { "value": "on", "label": "On" },
+            { "value": "off", "label": "Off" }
+          ],
+          "default": "section"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Neon button group",
+      "blocks": [
+        { "type": "button", "settings": { "label": "Shop now", "style": "fill" } },
+        { "type": "button", "settings": { "label": "Learn more", "style": "outline" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,53 @@
+{% comment %}
+  Renders a theme button (Dawn .button) with optional glitch and decode
+  effects (issue #39). Its neon look comes from the active color scheme and
+  the theme's neon button glow (Theme settings > Buttons), so it matches every
+  other button on the store.
+
+  The caller must also render 'ofx-glitch-assets' when glitch or decode is on.
+
+  Accepts:
+    label   {string}  - button text (required; nothing renders without it)
+    link    {string}  - href; when blank the button renders as aria-disabled
+    style   {string}  - 'fill' (default) | 'outline'
+    glitch  {string}  - '' / 'none' (default) | slice | rgb-split | chromatic-box
+    decode  {boolean} - decode (scramble) the label on hover
+    new_tab {boolean} - open the link in a new tab
+    classes {string}  - extra classes
+
+  Usage:
+    {% render 'neon-button', label: 'Shop now', link: '/collections/all', style: 'fill', glitch: 'slice', decode: true %}
+{% endcomment %}
+{%- liquid
+  assign btn_style = style | default: 'fill'
+  assign btn_glitch = glitch | default: 'none'
+  if btn_style == 'outline'
+    assign btn_class = 'button button--secondary'
+  else
+    assign btn_class = 'button button--primary'
+  endif
+  if classes != blank
+    assign btn_class = btn_class | append: ' ' | append: classes
+  endif
+-%}
+{%- if label != blank -%}
+  <a
+    {% if link == blank %}
+      role="link" aria-disabled="true"
+    {% else %}
+      href="{{ link }}"
+      {% if new_tab %}
+        target="_blank" rel="noopener"
+      {% endif %}
+    {% endif %}
+    class="{{ btn_class }}"
+    {% if btn_glitch != 'none' %}
+      data-fx-glitch data-fx-glitch-type="{{ btn_glitch }}"
+    {% endif %}
+    {% if decode %}
+      data-scramble
+    {% endif %}
+  >
+    {{- label | escape -}}
+  </a>
+{%- endif -%}
