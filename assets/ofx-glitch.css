@@ -1,0 +1,270 @@
+/* ==========================================================================
+   OmniFlex glitch + decode effects (styles)
+   Rebuilt from PR #21 for issue #39. Loaded only by sections that turn an
+   effect on (snippets/ofx-glitch-assets.liquid). Neon button styling and
+   glow are NOT here: those live in the theme's button glow (#24) and the
+   cyber-pastel tokens (assets/omniflex-tokens.css).
+   Runtime: assets/ofx-glitch.js.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Colors. Glitch ghosts and decode glyphs follow the active color scheme:
+   primary button color + outline label color. Outside a scheme they fall
+   back to the brand neon pair from omniflex-tokens.css.
+   -------------------------------------------------------------------------- */
+:root {
+  --ofx-glitch-color-1: 10, 234, 237; /* --of-neon-cyan */
+  --ofx-glitch-color-2: 250, 13, 253; /* --of-neon-magenta */
+  --ofx-glitch-duration: 400ms;
+}
+
+[class*=' color-'],
+[class^='color-'] {
+  --ofx-glitch-color-1: var(--color-button);
+  --ofx-glitch-color-2: var(--color-secondary-button-text);
+  --ofx-decode-color-1: rgb(var(--color-button));
+  --ofx-decode-color-2: rgb(var(--color-secondary-button-text));
+  --ofx-decode-color-3: var(--of-neon-cyan, #0aeaed);
+  --ofx-decode-color-4: var(--of-pastel-lavender, #b9b0ff);
+}
+
+/* --------------------------------------------------------------------------
+   Decode (text scramble). The real text stays in the DOM; JS draws glyphs
+   into an aria-hidden overlay and hides the real text meanwhile, so layout
+   does not move before, during or after.
+   -------------------------------------------------------------------------- */
+[data-scramble] {
+  position: relative;
+}
+
+[data-scramble] > .scramble-overlay {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  z-index: 2;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  text-transform: inherit;
+  white-space: inherit;
+  /* Some glyph sets (katakana) are wider than Latin letters: clip to the
+     element's own box instead of reflowing over the content below. */
+  overflow: hidden;
+}
+
+.button > .scramble-overlay,
+button > .scramble-overlay {
+  white-space: nowrap;
+}
+
+[data-scramble] > .scramble-overlay:empty {
+  display: none;
+}
+
+[data-scramble].is-scrambling {
+  color: transparent !important;
+  text-shadow: none !important;
+}
+
+/* Inline markup inside a heading (em, strong, links) keeps its own color. */
+[data-scramble].is-scrambling > :not(.scramble-overlay) {
+  visibility: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   Keyframes
+   -------------------------------------------------------------------------- */
+
+/* chromatic-text: band clipping + RGB ghosts on the glyphs */
+@keyframes ofx-fx-chromatic-text {
+  0%,
+  36%,
+  100% {
+    clip-path: inset(0 0 0 0);
+    text-shadow: none;
+    filter: none;
+    transform: translateX(0);
+  }
+  12% {
+    clip-path: inset(44% 0 42% 0);
+    transform: translateX(-2px);
+    text-shadow: 2px 0 rgba(var(--ofx-glitch-color-1), 0.85), -2px 0 rgba(var(--ofx-glitch-color-2), 0.85);
+    filter: brightness(1.1);
+  }
+  16% {
+    clip-path: inset(0 0 0 0);
+    transform: translateX(1px);
+    text-shadow: -1px 0 rgba(var(--ofx-glitch-color-1), 0.6), 1px 0 rgba(var(--ofx-glitch-color-2), 0.6);
+  }
+  32% {
+    clip-path: inset(12% 0 70% 0);
+    transform: translateX(-1px);
+    text-shadow: 2px 0 rgba(var(--ofx-glitch-color-1), 0.8), -2px 0 rgba(var(--ofx-glitch-color-2), 0.8);
+  }
+  58% {
+    clip-path: inset(65% 0 8% 0);
+    transform: translateX(2px);
+    text-shadow: -2px 0 rgba(var(--ofx-glitch-color-1), 0.75), 2px 0 rgba(var(--ofx-glitch-color-2), 0.75);
+  }
+  62% {
+    clip-path: inset(0 0 0 0);
+    transform: translateX(0);
+    text-shadow: 1px 0 rgba(var(--ofx-glitch-color-1), 0.3), -1px 0 rgba(var(--ofx-glitch-color-2), 0.3);
+  }
+}
+
+/* chromatic-box: same idea for non-text boxes (cards, icon buttons) */
+@keyframes ofx-fx-chromatic-box {
+  0%,
+  44%,
+  100% {
+    clip-path: inset(0 0 0 0);
+    filter: none;
+    transform: translateX(0);
+  }
+  15% {
+    clip-path: inset(42% 0 44% 0);
+    transform: translateX(-2px);
+    filter: drop-shadow(2px 0 rgba(var(--ofx-glitch-color-1), 0.7)) drop-shadow(-2px 0 rgba(var(--ofx-glitch-color-2), 0.7));
+  }
+  18% {
+    clip-path: inset(0 0 0 0);
+    transform: translateX(1px);
+    filter: drop-shadow(-1px 0 rgba(var(--ofx-glitch-color-1), 0.45)) drop-shadow(1px 0 rgba(var(--ofx-glitch-color-2), 0.45));
+  }
+  40% {
+    clip-path: inset(15% 0 65% 0);
+    transform: translateX(-1px);
+    filter: drop-shadow(2px 0 rgba(var(--ofx-glitch-color-1), 0.65)) drop-shadow(-2px 0 rgba(var(--ofx-glitch-color-2), 0.65));
+  }
+  68% {
+    clip-path: inset(60% 0 8% 0);
+    transform: translateX(2px);
+    filter: drop-shadow(-2px 0 rgba(var(--ofx-glitch-color-1), 0.6)) drop-shadow(2px 0 rgba(var(--ofx-glitch-color-2), 0.6));
+  }
+}
+
+/* rgb-split: wide channel offset, no clipping (text stays readable) */
+@keyframes ofx-fx-rgb-split {
+  0%,
+  100% {
+    text-shadow: none;
+    filter: none;
+    transform: translateX(0);
+  }
+  20% {
+    text-shadow: 6px 0 rgba(var(--ofx-glitch-color-1), 0.95), -6px 0 rgba(var(--ofx-glitch-color-2), 0.95);
+    filter: drop-shadow(6px 0 rgba(var(--ofx-glitch-color-1), 0.5)) drop-shadow(-6px 0 rgba(var(--ofx-glitch-color-2), 0.5));
+    transform: translateX(-1px);
+  }
+  40% {
+    text-shadow: -5px 0 rgba(var(--ofx-glitch-color-1), 0.85), 5px 0 rgba(var(--ofx-glitch-color-2), 0.85);
+    filter: drop-shadow(-5px 0 rgba(var(--ofx-glitch-color-1), 0.45)) drop-shadow(5px 0 rgba(var(--ofx-glitch-color-2), 0.45));
+    transform: translateX(2px);
+  }
+  60% {
+    text-shadow: 4px 0 rgba(var(--ofx-glitch-color-1), 0.9), -4px 0 rgba(var(--ofx-glitch-color-2), 0.9);
+    filter: none;
+    transform: translateX(-1px);
+  }
+  80% {
+    text-shadow: 2px 0 rgba(var(--ofx-glitch-color-1), 0.5), -2px 0 rgba(var(--ofx-glitch-color-2), 0.5);
+    transform: translateX(0);
+  }
+}
+
+/* shake: whole-element jitter. JS never applies it to buttons or links. */
+@keyframes ofx-fx-shake {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  15% {
+    transform: translate(-2px, -1px);
+  }
+  30% {
+    transform: translate(2px, 1px);
+  }
+  50% {
+    transform: translate(-2px, 1px);
+  }
+  70% {
+    transform: translate(1px, -1px);
+  }
+}
+
+/* flicker: two shallow dips (opacity never below 0.6) so one run stays
+   well under the WCAG 2.3.1 three-flashes-per-second threshold. JS never
+   applies it to buttons or links. */
+@keyframes ofx-fx-flicker {
+  0%,
+  40%,
+  100% {
+    opacity: 1;
+    filter: none;
+  }
+  20% {
+    opacity: 0.6;
+    filter: brightness(1.2);
+  }
+  70% {
+    opacity: 0.75;
+    filter: brightness(1.1);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Type dispatch. JS stamps data-fx-glitch-type on every element it binds;
+   each type maps to one keyframe. "slice" is animated by JS (DOM clones).
+   -------------------------------------------------------------------------- */
+[data-fx-glitch-type='chromatic-text']:hover,
+[data-fx-glitch-type='chromatic-text']:focus-visible {
+  animation: ofx-fx-chromatic-text var(--ofx-glitch-duration) steps(12, end);
+}
+
+[data-fx-glitch-type='chromatic-box']:hover,
+[data-fx-glitch-type='chromatic-box']:focus-visible {
+  animation: ofx-fx-chromatic-box var(--ofx-glitch-duration) steps(12, end);
+}
+
+[data-fx-glitch-type='rgb-split']:hover,
+[data-fx-glitch-type='rgb-split']:focus-visible {
+  animation: ofx-fx-rgb-split var(--ofx-glitch-duration) steps(10, end);
+}
+
+[data-fx-glitch-type='shake']:hover {
+  animation: ofx-fx-shake var(--ofx-glitch-duration) ease-out;
+}
+
+[data-fx-glitch-type='flicker']:hover {
+  animation: ofx-fx-flicker var(--ofx-glitch-duration) steps(8, end);
+}
+
+/* Inner wrapper used when the element itself runs Dawn's scroll reveal.
+   Transforms and clip-path need a non-inline box. */
+.ofx-fx-inner {
+  display: inline-block;
+}
+
+/* Slice clones copy the whole element; Dawn's .button::before/::after
+   chrome (shadow, sweep, inner ring) would ghost inside every band. */
+[data-pg-slice='true']::before,
+[data-pg-slice='true']::after {
+  display: none !important;
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-fx-glitch-type],
+  [data-fx-glitch-type]:hover,
+  [data-fx-glitch-type]:focus-visible {
+    animation: none !important;
+  }
+
+  [data-pg-slice='true'],
+  [data-scramble] > .scramble-overlay {
+    display: none !important;
+  }
+
+}

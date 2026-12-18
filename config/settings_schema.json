@@ -1557,5 +1557,120 @@
         "unit": "%"
       }
     ]
+  },
+  {
+    "name": "Glitch & decode effects",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Defaults for the glitch and decode (text scramble) effects. Sections that support them (for example Rich text) turn them on per section; the scripts only load on pages that use them. Visitors who ask their device to reduce motion never see either effect."
+      },
+      {
+        "type": "header",
+        "content": "Glitch"
+      },
+      {
+        "type": "range",
+        "id": "ofx_glitch_duration",
+        "label": "Glitch duration",
+        "min": 200,
+        "max": 1000,
+        "step": 50,
+        "unit": "ms",
+        "default": 400
+      },
+      {
+        "type": "range",
+        "id": "ofx_glitch_slices",
+        "label": "Slice glitch: number of bands",
+        "min": 1,
+        "max": 8,
+        "step": 1,
+        "default": 3
+      },
+      {
+        "type": "range",
+        "id": "ofx_glitch_velocity",
+        "label": "Slice glitch: band offset",
+        "min": 4,
+        "max": 40,
+        "step": 2,
+        "unit": "px",
+        "default": 18
+      },
+      {
+        "type": "select",
+        "id": "ofx_glitch_trigger",
+        "label": "Slice glitch trigger",
+        "options": [
+          { "value": "hover", "label": "Hover or keyboard focus" },
+          { "value": "click", "label": "Click or tap" },
+          { "value": "both", "label": "Both" }
+        ],
+        "default": "hover"
+      },
+      {
+        "type": "header",
+        "content": "Decode"
+      },
+      {
+        "type": "select",
+        "id": "ofx_decode_charset",
+        "label": "Decode characters",
+        "options": [
+          { "value": "mixed", "label": "Mixed" },
+          { "value": "blocks", "label": "Blocks" },
+          { "value": "symbols", "label": "Symbols" },
+          { "value": "binary", "label": "Binary" },
+          { "value": "hex", "label": "Hex" },
+          { "value": "katakana", "label": "Katakana" }
+        ],
+        "default": "mixed",
+        "info": "Katakana glyphs are wider than Latin letters, so long headings are clipped to their own box while they decode."
+      },
+      {
+        "type": "range",
+        "id": "ofx_decode_duration",
+        "label": "Decode duration",
+        "min": 200,
+        "max": 1500,
+        "step": 50,
+        "unit": "ms",
+        "default": 400
+      },
+      {
+        "type": "select",
+        "id": "ofx_decode_color",
+        "label": "Decode glyph color",
+        "options": [
+          { "value": "rotate", "label": "Color scheme accents" },
+          { "value": "match", "label": "Same as the text" }
+        ],
+        "default": "rotate"
+      },
+      {
+        "type": "checkbox",
+        "id": "ofx_decode_replay",
+        "label": "Replay decode on every hover",
+        "info": "Off: each element decodes once per page view.",
+        "default": false
+      },
+      {
+        "type": "header",
+        "content": "Advanced: apply by CSS selector"
+      },
+      {
+        "type": "text",
+        "id": "ofx_glitch_selector",
+        "label": "Glitch these elements",
+        "info": "Comma-separated CSS selectors, e.g. .card__heading. Leave empty to keep the effects section-only. When filled, the effect scripts load on every page."
+      },
+      {
+        "type": "text",
+        "id": "ofx_decode_selector",
+        "label": "Decode these elements",
+        "info": "Comma-separated CSS selectors. When filled, the effect scripts load on every page."
+      }
+    ]
   }
 ]

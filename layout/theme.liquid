@@ -408,6 +408,14 @@
         {%- endif -%}
       </style>
     {%- endif -%}
+    {%- comment -%}
+      Glitch + decode effects (issue #39) load per section by default. They
+      load here, on every page, only when a CSS selector opt-in is set under
+      Theme settings > Glitch & decode effects.
+    {%- endcomment -%}
+    {%- if settings.ofx_glitch_selector != blank or settings.ofx_decode_selector != blank -%}
+      {%- render 'ofx-glitch-assets' -%}
+    {%- endif -%}
     <script>function loadScript(a){var b=document.getElementsByTagName("head")[0],c=document.createElement("script");c.type="text/javascript",c.src="https://tracker.metricool.com/resources/be.js",c.onreadystatechange=a,c.onload=a,b.appendChild(c)}loadScript(function(){beTracker.t({hash:"477c8978b10fa55a9b627bd1dbfe89d7"})});</script>
   </head>
 

@@ -1,0 +1,33 @@
+{% comment %}
+  Loads the glitch + decode effects (issue #39): theme-setting defaults,
+  assets/ofx-glitch.css and assets/ofx-glitch.js.
+
+  Render it only where an effect is on: from a section whose glitch or decode
+  setting is enabled, or from layout/theme.liquid when a CSS selector is set
+  under Theme settings > Glitch & decode effects. Rendering it more than once
+  on a page is safe: the config keeps its first value and the script
+  initialises once.
+
+  Usage:
+    {%- render 'ofx-glitch-assets' -%}
+{% endcomment %}
+<script>
+  window.OmniFlexNeonConfig = window.OmniFlexNeonConfig || {
+    glitch: {
+      duration: {{ settings.ofx_glitch_duration | default: 400 | json }},
+      slices: {{ settings.ofx_glitch_slices | default: 3 | json }},
+      velocity: {{ settings.ofx_glitch_velocity | default: 18 | json }},
+      trigger: {{ settings.ofx_glitch_trigger | default: 'hover' | json }}
+    },
+    decode: {
+      charset: {{ settings.ofx_decode_charset | default: 'mixed' | json }},
+      duration: {{ settings.ofx_decode_duration | default: 400 | json }},
+      color: {{ settings.ofx_decode_color | default: 'rotate' | json }},
+      replay: {% if settings.ofx_decode_replay %}'always'{% else %}'once'{% endif %}
+    },
+    glitchSelector: {{ settings.ofx_glitch_selector | default: '' | json }},
+    decodeSelector: {{ settings.ofx_decode_selector | default: '' | json }}
+  };
+</script>
+{{ 'ofx-glitch.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'ofx-glitch.js' | asset_url }}" defer="defer"></script>
