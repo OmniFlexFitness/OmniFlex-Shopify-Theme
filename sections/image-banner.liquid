@@ -1,4 +1,16 @@
 {{ 'section-image-banner.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign ofx_heading_glitch = section.settings.ofx_heading_glitch | default: 'none'
+  assign ofx_heading_decode = section.settings.ofx_heading_decode | default: 'none'
+  assign ofx_button_glitch = section.settings.ofx_button_glitch | default: 'none'
+  assign ofx_fx_on = false
+  if ofx_heading_glitch != 'none' or ofx_heading_decode != 'none' or ofx_button_glitch != 'none' or section.settings.ofx_button_decode
+    assign ofx_fx_on = true
+  endif
+-%}
+{%- if ofx_fx_on -%}
+  {%- render 'ofx-glitch-assets' -%}
+{%- endif -%}
 
 {%- if section.settings.image_height == 'adapt' and section.settings.image != blank -%}
   {%- style -%}
@@ -116,7 +128,7 @@
     </div>
   {%- endif -%}
   <div class="banner__content banner__content--{{ section.settings.desktop_content_position }} page-width{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
-    <div class="banner__box content-container content-container--full-width-mobile color-{{ section.settings.color_scheme }} gradient">
+    <div class="banner__box content-container content-container--full-width-mobile color-{{ section.settings.color_scheme }} gradient"{% if ofx_fx_on %} data-ofx-fx data-ofx-glitch-headings="{{ ofx_heading_glitch }}" data-ofx-decode-headings="{{ ofx_heading_decode }}" data-ofx-glitch-buttons="{{ ofx_button_glitch }}" data-ofx-decode-buttons="{% if section.settings.ofx_button_decode %}hover{% else %}none{% endif %}"{% endif %}>
       {%- for block in section.blocks -%}
         {%- case block.type -%}
           {%- when 'heading' -%}
@@ -358,6 +370,56 @@
       "id": "show_text_below",
       "default": true,
       "label": "t:sections.image-banner.settings.show_text_below.label"
+    },
+    {
+      "type": "header",
+      "content": "Glitch & decode effects"
+    },
+    {
+      "type": "paragraph",
+      "content": "Applies to this banner's heading and buttons. Timing and characters are set in Theme settings > Glitch & decode effects. Hidden from visitors who ask their device to reduce motion."
+    },
+    {
+      "type": "select",
+      "id": "ofx_heading_decode",
+      "label": "Heading decode",
+      "info": "On a banner at the top of the page, When scrolled into view plays as the page loads.",
+      "options": [
+        { "value": "none", "label": "Off" },
+        { "value": "view", "label": "When scrolled into view" },
+        { "value": "hover", "label": "On hover" }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "select",
+      "id": "ofx_heading_glitch",
+      "label": "Heading glitch on hover",
+      "options": [
+        { "value": "none", "label": "Off" },
+        { "value": "chromatic-text", "label": "Chromatic" },
+        { "value": "rgb-split", "label": "RGB split" },
+        { "value": "flicker", "label": "Flicker" }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "select",
+      "id": "ofx_button_glitch",
+      "label": "Glitch on all buttons",
+      "options": [
+        { "value": "none", "label": "Off" },
+        { "value": "slice", "label": "Slice" },
+        { "value": "rgb-split", "label": "RGB split" },
+        { "value": "chromatic-box", "label": "Chromatic" }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "checkbox",
+      "id": "ofx_button_decode",
+      "label": "Decode all button labels on hover",
+      "default": false
     }
   ],
   "blocks": [
