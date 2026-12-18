@@ -266,6 +266,10 @@ button > .scramble-overlay {
 .ofx-pg {
   max-width: 100%;
   min-width: 0;
+  /* One explicit column the size of the wrapper, so an element with a
+     percentage width (full-width buttons) resolves against the wrapper
+     instead of an auto track sized by its own content. */
+  grid-template-columns: minmax(0, 1fr);
 }
 
 @media (prefers-reduced-motion: reduce) {
