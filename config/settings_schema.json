@@ -1574,10 +1574,10 @@
         "id": "ofx_glitch_duration",
         "label": "Glitch duration",
         "min": 200,
-        "max": 1000,
+        "max": 1500,
         "step": 50,
         "unit": "ms",
-        "default": 400
+        "default": 800
       },
       {
         "type": "range",
@@ -1586,17 +1586,17 @@
         "min": 1,
         "max": 8,
         "step": 1,
-        "default": 3
+        "default": 5
       },
       {
         "type": "range",
         "id": "ofx_glitch_velocity",
         "label": "Slice glitch: band offset",
         "min": 4,
-        "max": 40,
+        "max": 60,
         "step": 2,
         "unit": "px",
-        "default": 18
+        "default": 28
       },
       {
         "type": "select",
@@ -1613,6 +1613,13 @@
       {
         "type": "header",
         "content": "Decode"
+      },
+      {
+        "type": "checkbox",
+        "id": "ofx_decode_links",
+        "label": "Decode text links on hover",
+        "info": "Every text link and link-styled control across the store, such as menu, footer and inline links, View full details and Share. Skips titles and headings, buttons, icon-only links and the logo. Loads the effect scripts on every page.",
+        "default": true
       },
       {
         "type": "select",
@@ -1633,11 +1640,11 @@
         "type": "range",
         "id": "ofx_decode_duration",
         "label": "Decode duration",
-        "min": 200,
-        "max": 1500,
+        "min": 300,
+        "max": 2500,
         "step": 50,
         "unit": "ms",
-        "default": 400
+        "default": 1000
       },
       {
         "type": "select",
