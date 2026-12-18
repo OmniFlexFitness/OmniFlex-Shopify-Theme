@@ -68,10 +68,10 @@ button > .scramble-overlay {
 }
 
 /* Child elements with their own text (em, strong, a menu item's span) are
-   hidden too. Icons (a link's arrow, a menu caret) stay visible, and so do
-   slice-glitch bands: a button with both effects runs them together, and
-   hiding the bands here made the glitch invisible for the whole decode. */
-[data-scramble].is-scrambling > :not(.scramble-overlay):not([data-pg-slice]):not(svg):not(.svg-wrapper):not(.icon) {
+   hidden too; icons (a link's arrow, a menu caret) stay visible. PowerGlitch
+   copies are siblings of the element, so a button decoding and glitching at
+   once keeps its glitch visible. */
+[data-scramble].is-scrambling > :not(.scramble-overlay):not(svg):not(.svg-wrapper):not(.icon) {
   visibility: hidden;
 }
 
@@ -260,51 +260,16 @@ button > .scramble-overlay {
   display: inline-block;
 }
 
-/* Slice bands: alternate the scheme's two neon colors so bands read as a
-   glitch even on outline (transparent) buttons, with an RGB split on each
-   band's copy of the label. */
-[data-pg-slice-tone='1'] {
-  background: rgba(var(--ofx-glitch-color-1), 0.45) !important;
-  color: #fff !important;
-  text-shadow: -3px 0 rgba(var(--ofx-glitch-color-2), 0.95), 3px 0 rgba(var(--ofx-glitch-color-1), 0.95) !important;
-}
-
-[data-pg-slice-tone='2'] {
-  background: rgba(var(--ofx-glitch-color-2), 0.45) !important;
-  color: #fff !important;
-  text-shadow: 3px 0 rgba(var(--ofx-glitch-color-1), 0.95), -3px 0 rgba(var(--ofx-glitch-color-2), 0.95) !important;
-}
-
-/* The real label splits into its two neon channels while bands slip. */
-@keyframes ofx-fx-label-split {
-  0%,
-  100% {
-    text-shadow: none;
-  }
-  15% {
-    text-shadow: 4px 0 rgba(var(--ofx-glitch-color-1), 0.9), -4px 0 rgba(var(--ofx-glitch-color-2), 0.9);
-  }
-  35% {
-    text-shadow: -3px 0 rgba(var(--ofx-glitch-color-1), 0.85), 3px 0 rgba(var(--ofx-glitch-color-2), 0.85);
-  }
-  60% {
-    text-shadow: 2px 0 rgba(var(--ofx-glitch-color-1), 0.7), -2px 0 rgba(var(--ofx-glitch-color-2), 0.7);
-  }
-  85% {
-    text-shadow: -1px 0 rgba(var(--ofx-glitch-color-1), 0.5), 1px 0 rgba(var(--ofx-glitch-color-2), 0.5);
-  }
-}
-
-.is-glitching {
-  animation: ofx-fx-label-split var(--ofx-glitch-duration) steps(12, end);
-}
-
-/* Slice clones copy the whole element; Dawn's .button::before/::after
-   chrome (shadow, sweep, inner ring) would ghost inside every band. */
-[data-pg-slice='true']::before,
-[data-pg-slice='true']::after {
-  display: none !important;
-  animation: none !important;
+/* PowerGlitch wrapper (span.ofx-pg, see assets/ofx-glitch.js). PowerGlitch
+   sets display:grid on it and stacks the element and its copies in one cell;
+   these rules keep it sized like the element it wraps. */
+.ofx-pg {
+  max-width: 100%;
+  min-width: 0;
+  /* One explicit column the size of the wrapper, so an element with a
+     percentage width (full-width buttons) resolves against the wrapper
+     instead of an auto track sized by its own content. */
+  grid-template-columns: minmax(0, 1fr);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -314,13 +279,8 @@ button > .scramble-overlay {
     animation: none !important;
   }
 
-  .is-glitching {
-    animation: none !important;
-  }
-
-  [data-pg-slice='true'],
+  .ofx-pg > [data-islayer],
   [data-scramble] > .scramble-overlay {
     display: none !important;
   }
-
 }
