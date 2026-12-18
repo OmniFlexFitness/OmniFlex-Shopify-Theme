@@ -7,13 +7,13 @@
  *
  * Markup API (all opt-in):
  *   data-fx-glitch                   element glitches
- *   data-fx-glitch-type="..."        slice | chromatic-text | chromatic-box |
+ *   data-fx-glitch-type="..."        slice (PowerGlitch) | chromatic-text | chromatic-box |
  *                                    rgb-split | shake | flicker
  *   data-fx-glitch-trigger="..."     hover (default) | click | both
  *   data-scramble                    element plays the decode (text scramble)
  *   data-scramble-trigger="..."      hover (default) | view (first time it scrolls into view)
  *   data-scramble-charset="..."      mixed | blocks | symbols | binary | hex | katakana
- *   data-scramble-duration="1000"    ms
+ *   data-scramble-duration="650"     ms
  *   data-scramble-replay="always"    replay on every hover (default: once)
  *
  * Site-wide link decode (Theme settings > Glitch & decode effects >
@@ -64,7 +64,7 @@
   var LINK_SELECTOR = 'a[href], summary.header__menu-item, summary.menu-drawer__menu-item, .link';
   var LINK_EXCLUDE =
     '.button, h1, h2, h3, h4, h5, h6, .card__heading, .header__heading, .header__heading-link, ' +
-    '.skip-to-content-link, .shopify-payment-button, [data-pg-slice], .scramble-overlay, [data-ofx-no-decode]';
+    '.skip-to-content-link, .shopify-payment-button, [data-islayer], .scramble-overlay, [data-ofx-no-decode]';
   // Text inside these never counts as a link's visible label.
   var HIDDEN_TEXT = '.visually-hidden, svg, script, style, template, [hidden], .scramble-overlay, .loading__spinner';
 
@@ -103,7 +103,7 @@
     return {
       charset: CHARSETS[charsetName] || CHARSETS.mixed,
       colorMode: cascadeAttr(el, 'data-scramble-color') || global.color || 'rotate',
-      duration: positiveInt(cascadeAttr(el, 'data-scramble-duration') || global.duration, 1000),
+      duration: positiveInt(cascadeAttr(el, 'data-scramble-duration') || global.duration, 650),
     };
   }
 
@@ -298,6 +298,9 @@
       else if (/^H[1-6]$/.test(el.tagName)) type = global.typeHeading || 'chromatic-text';
       else type = global.typeBox || 'chromatic-box';
     }
+    // Shopify renders and manages the dynamic checkout button; the slice
+    // glitch re-parents its element, so use the CSS-only chromatic box there.
+    if (type === 'slice' && el.closest('.shopify-payment-button')) type = 'chromatic-box';
     // No shake or flicker on calls to action (see header comment).
     if (MOTION_TYPES.indexOf(type) !== -1 && el.matches(INTERACTIVE_SELECTOR)) {
       type = isButtonLike(el) ? 'slice' : 'chromatic-box';
@@ -308,8 +311,10 @@
       type: type,
       trigger: trigger,
       duration: positiveInt(el.getAttribute('data-fx-glitch-duration') || global.duration, 800),
-      slices: Math.min(8, positiveInt(el.getAttribute('data-fx-glitch-slices') || global.slices, 5)),
-      velocity: positiveInt(el.getAttribute('data-fx-glitch-velocity') || global.velocity, 28),
+      slices: Math.min(20, positiveInt(el.getAttribute('data-fx-glitch-slices') || global.slices, 6)),
+      speed: Math.min(60, positiveInt(global.speed, 15)),
+      hue: global.hue !== false,
+      shake: global.shake === true,
     };
   }
 
@@ -332,125 +337,154 @@
     if (cfg.type === 'slice') bindSlice(el, cfg);
   }
 
-  /**
-   * Slice glitch (vanilla port of OmniTask's PowerGlitch look): stack N
-   * clones of the element on top of it, clip each to a thin band and
-   * shift it sideways, re-randomised in steps for the run's duration.
+  /* ---------------- Slice glitch: PowerGlitch ----------------
+   * https://github.com/7PH/powerglitch (MIT), vendored as
+   * assets/powerglitch.min.js and loaded on demand from
+   * window.OmniFlexNeonConfig.powerGlitchUrl, so pages without a slice
+   * glitch never download it.
+   *
+   * PowerGlitch stacks copies of the element in a CSS grid and animates
+   * clipped, shifted, hue-rotated slices of them. Integration rules:
+   *   - One wrapper of ours (span.ofx-pg, createContainers: false) instead
+   *     of PowerGlitch's two divs, keeping flex/grid layouts intact.
+   *   - playMode 'manual': we start it on hover/focus (or click) after the
+   *     reduced-motion check; its own hover mode cancels on mouse-out.
+   *   - Copies are made inert: aria-hidden, inert, no ids, names or form
+   *     links, buttons type=button, effect markers removed, so a copy of
+   *     Add to cart can never submit, take focus or reach assistive tech.
+   *   - Shake (on by default in PowerGlitch) is a theme setting, off by
+   *     default: moving a call to action is the risk #39 flagged.
    */
+  var powerGlitchLoading = null;
+
+  function loadPowerGlitch() {
+    if (window.PowerGlitch) return Promise.resolve(window.PowerGlitch);
+    if (!powerGlitchLoading) {
+      powerGlitchLoading = new Promise(function (resolve, reject) {
+        var url = config().powerGlitchUrl;
+        if (!url) {
+          reject(new Error('powerGlitchUrl missing from OmniFlexNeonConfig'));
+          return;
+        }
+        var script = document.createElement('script');
+        script.src = url;
+        script.async = true;
+        script.onload = function () {
+          if (window.PowerGlitch) resolve(window.PowerGlitch);
+          else reject(new Error('PowerGlitch did not load'));
+        };
+        script.onerror = function () {
+          reject(new Error('PowerGlitch failed to load'));
+        };
+        document.head.appendChild(script);
+      });
+    }
+    return powerGlitchLoading;
+  }
+
+  var LAYER_STRIP = [
+    'id',
+    'name',
+    'form',
+    'data-fx-glitch',
+    'data-fx-glitch-type',
+    'data-gl-bound',
+    'data-scramble',
+    'data-scramble-bound',
+    'data-scramble-trigger',
+  ];
+
+  /** Make PowerGlitch's copies inert and invisible to assistive tech. */
+  function sanitizeLayers(wrap, el) {
+    Array.prototype.forEach.call(wrap.children, function (layer) {
+      if (layer === el) return;
+      [layer].concat(Array.prototype.slice.call(layer.querySelectorAll('[id], [name], [form]'))).forEach(function (n) {
+        LAYER_STRIP.forEach(function (attr) {
+          n.removeAttribute(attr);
+        });
+      });
+      var overlay = layer.querySelector('.scramble-overlay');
+      if (overlay) overlay.remove();
+      layer.classList.remove('is-scrambling');
+      layer.setAttribute('aria-hidden', 'true');
+      layer.setAttribute('inert', '');
+      layer.setAttribute('tabindex', '-1');
+      if (layer.tagName === 'BUTTON') layer.setAttribute('type', 'button');
+    });
+  }
+
   function bindSlice(el, cfg) {
-    var animating = false;
+    loadPowerGlitch()
+      .then(function (PowerGlitch) {
+        if (!el.isConnected || !el.parentNode) return;
+        var wrap = document.createElement('span');
+        wrap.className = 'ofx-pg';
+        el.parentNode.insertBefore(wrap, el);
+        wrap.appendChild(el);
+        var inline = /^inline/.test(window.getComputedStyle(el).display);
+        var options = {
+          createContainers: false,
+          playMode: 'manual',
+          optimizeSeo: true,
+          hideOverflow: false,
+          timing: { duration: cfg.duration, iterations: 1 },
+          glitchTimeSpan: { start: 0, end: 1 },
+          shake: cfg.shake ? { velocity: 15, amplitudeX: 0.2, amplitudeY: 0.2 } : false,
+          slice: {
+            count: cfg.slices,
+            velocity: cfg.speed,
+            minHeight: 0.02,
+            maxHeight: 0.15,
+            hueRotate: cfg.hue,
+            cssFilters: '',
+          },
+          pulse: false,
+        };
+        var glitch = null;
+        function setup() {
+          glitch = PowerGlitch.glitch(wrap, options);
+          // PowerGlitch sets display:grid; keep inline elements inline.
+          wrap.style.display = inline ? 'inline-grid' : 'grid';
+          sanitizeLayers(wrap, el);
+        }
+        setup();
 
-    function trigger() {
-      if (animating || reducedMotion()) return;
-      animating = true;
-      runSlice(el, cfg, function () {
-        animating = false;
+        // The copies are snapshots: refresh them when the label changes
+        // (Add to cart becoming Sold out), ignoring the decode overlay.
+        var refreshTimer = null;
+        new MutationObserver(function (mutations) {
+          var real = mutations.some(function (m) {
+            var t = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+            return t && !t.closest('.scramble-overlay') && !(m.addedNodes[0] && m.addedNodes[0].classList && m.addedNodes[0].classList.contains('scramble-overlay'));
+          });
+          if (!real) return;
+          clearTimeout(refreshTimer);
+          refreshTimer = setTimeout(setup, 200);
+        }).observe(el, { childList: true, characterData: true, subtree: true });
+
+        var running = false;
+        function trigger() {
+          if (running || reducedMotion() || !glitch) return;
+          running = true;
+          glitch.startGlitch();
+          setTimeout(function () {
+            running = false;
+          }, cfg.duration);
+        }
+        if (cfg.trigger === 'hover' || cfg.trigger === 'both') {
+          el.addEventListener('mouseenter', trigger);
+          el.addEventListener('focus', trigger);
+        }
+        if (cfg.trigger === 'click' || cfg.trigger === 'both') {
+          el.addEventListener('pointerdown', trigger);
+          el.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter' || event.key === ' ') trigger();
+          });
+        }
+      })
+      .catch(function (err) {
+        if (window.console) console.warn('[OmniFlexGlitch] slice glitch unavailable:', err);
       });
-    }
-
-    if (cfg.trigger === 'hover' || cfg.trigger === 'both') {
-      el.addEventListener('mouseenter', trigger);
-      el.addEventListener('focus', trigger);
-    }
-    if (cfg.trigger === 'click' || cfg.trigger === 'both') {
-      el.addEventListener('pointerdown', trigger);
-      el.addEventListener('keydown', function (event) {
-        if (event.key === 'Enter' || event.key === ' ') trigger();
-      });
-    }
-  }
-
-  function makeSliceClone(el) {
-    var clone = el.cloneNode(true);
-    // Strip ids (the element's and its descendants') and effect markers so
-    // clones never duplicate ids, re-bind, or reach assistive tech.
-    [clone].concat(Array.prototype.slice.call(clone.querySelectorAll('[id]'))).forEach(function (node) {
-      node.removeAttribute('id');
-    });
-    [
-      'data-fx-glitch',
-      'data-gl-bound',
-      'data-scramble',
-      'data-scramble-bound',
-      'name',
-      'form',
-    ].forEach(function (attr) {
-      clone.removeAttribute(attr);
-    });
-    var overlay = clone.querySelector('.scramble-overlay');
-    if (overlay) overlay.remove();
-    clone.setAttribute('aria-hidden', 'true');
-    clone.setAttribute('tabindex', '-1');
-    clone.setAttribute('data-pg-slice', 'true');
-    // A cloned submit button must never become a form's default button.
-    if (clone.tagName === 'BUTTON') clone.setAttribute('type', 'button');
-    clone.style.cssText =
-      'position:absolute;inset:0;width:100%;height:100%;margin:0;pointer-events:none;' +
-      'user-select:none;z-index:1;clip-path:inset(100%);transform:translateX(0);';
-    return clone;
-  }
-
-  function runSlice(el, cfg, onComplete) {
-    var originalPosition = el.style.position;
-    if (window.getComputedStyle(el).position === 'static') el.style.position = 'relative';
-
-    // Clone once, before any slice is appended, so slices never contain
-    // earlier slices (that nesting doubles the DOM on every band).
-    var template = makeSliceClone(el);
-    var slices = [];
-    for (var i = 0; i < cfg.slices; i++) {
-      var clone = i === 0 ? template : template.cloneNode(true);
-      slices.push(clone);
-    }
-    slices.forEach(function (clone, n) {
-      // Alternate the two scheme neon colors so bands show even on outline
-      // (transparent) buttons; see [data-pg-slice-tone] in ofx-glitch.css.
-      clone.setAttribute('data-pg-slice-tone', n % 2 === 0 ? '1' : '2');
-      el.appendChild(clone);
-    });
-    // The real label gets an RGB split for the run (CSS .is-glitching).
-    el.classList.add('is-glitching');
-
-    var start = performance.now();
-    var stepLength = 55; // re-randomise the bands about 18 times a second
-    var lastStep = -1;
-    var glitchEnd = 0.85; // bands slip for 85% of the run, then settle
-
-    function tick(now) {
-      var elapsed = now - start;
-      var progress = elapsed / cfg.duration;
-      if (progress >= 1) {
-        slices.forEach(function (s) {
-          s.remove();
-        });
-        el.classList.remove('is-glitching');
-        el.style.position = originalPosition;
-        onComplete();
-        return;
-      }
-      var step = Math.floor(elapsed / stepLength);
-      if (step !== lastStep) {
-        lastStep = step;
-        var active = progress < glitchEnd;
-        slices.forEach(function (s) {
-          if (!active || Math.random() < 0.15) {
-            s.style.clipPath = 'inset(100%)';
-            s.style.transform = 'translateX(0)';
-            return;
-          }
-          // Mostly thin bands, with an occasional thick, far-shifted one.
-          var big = Math.random() < 0.2;
-          var top = Math.random();
-          var height = big ? 0.2 + Math.random() * 0.18 : 0.06 + Math.random() * 0.14;
-          var offset = (Math.random() - 0.5) * 2 * cfg.velocity * (big ? 1.4 : 1);
-          s.style.clipPath =
-            'inset(' + (top * 100).toFixed(2) + '% 0 ' + Math.max(0, (1 - top - height) * 100).toFixed(2) + '% 0)';
-          s.style.transform = 'translateX(' + offset.toFixed(2) + 'px)';
-        });
-      }
-      requestAnimationFrame(tick);
-    }
-    requestAnimationFrame(tick);
   }
 
   /* ================================================================
@@ -464,7 +498,7 @@
   function tagEach(root, selector, fn) {
     var nodes = root.querySelectorAll(selector);
     for (var i = 0; i < nodes.length; i++) {
-      if (!nodes[i].closest('[data-pg-slice]')) fn(nodes[i]);
+      if (!nodes[i].closest('[data-islayer]')) fn(nodes[i]);
     }
   }
 
@@ -609,7 +643,7 @@
           var node = added[j];
           if (
             node.nodeType === 1 &&
-            !node.hasAttribute('data-pg-slice') &&
+            !node.hasAttribute('data-islayer') &&
             !node.classList.contains('scramble-overlay') &&
             !mutations[i].target.closest('.scramble-overlay')
           ) {
