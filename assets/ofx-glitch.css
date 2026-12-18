@@ -241,6 +241,16 @@ button > .scramble-overlay {
   animation: ofx-fx-flicker var(--ofx-glitch-duration) steps(8, end);
 }
 
+/* The glitch replaces Dawn's "3D lift" hover tilt (Theme settings >
+   Animations > Hover effect) on buttons that glitch. Specificity beats
+   base.css's .animate--hover-3d-lift .button:not(...):not(...):hover. The
+   lift's shadow and the neon glow stay. Without JS (or under reduced motion)
+   data-gl-bound is never set, so those buttons keep the normal tilt. */
+.animate--hover-3d-lift .button[data-gl-bound]:not(.button--tertiary):not([disabled]):hover,
+.animate--hover-3d-lift .shopify-payment-button__button[data-gl-bound]:not([disabled]):hover {
+  transform: none;
+}
+
 /* Inner wrapper used when the element itself runs Dawn's scroll reveal.
    Transforms and clip-path need a non-inline box. */
 .ofx-fx-inner {
