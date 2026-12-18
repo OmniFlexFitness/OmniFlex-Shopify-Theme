@@ -1607,7 +1607,8 @@
           { "value": "click", "label": "Click or tap" },
           { "value": "both", "label": "Both" }
         ],
-        "default": "hover"
+        "default": "hover",
+        "info": "Click or tap only plays in full on buttons that stay on the page. On a link the page changes before the glitch finishes, by design, so the click is never delayed."
       },
       {
         "type": "header",
