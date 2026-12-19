@@ -15,9 +15,6 @@
 :root {
   --ofx-glitch-color-1: 10, 234, 237; /* --of-neon-cyan */
   --ofx-glitch-color-2: 250, 13, 253; /* --of-neon-magenta */
-  /* The OmniFlex neon pair, constant across schemes (Glitchium copy tones 3-4). */
-  --ofx-brand-cyan: 10, 234, 237;
-  --ofx-brand-magenta: 250, 13, 253;
   --ofx-glitch-duration: 400ms;
 }
 
@@ -71,10 +68,10 @@ button > .scramble-overlay {
 }
 
 /* Child elements with their own text (em, strong, a menu item's span) are
-   hidden too; icons (a link's arrow, a menu caret) stay visible. Glitchium
-   copies are siblings of the element, so a button decoding and glitching at
-   once keeps its glitch visible. */
-[data-scramble].is-scrambling > :not(.scramble-overlay):not(svg):not(.svg-wrapper):not(.icon) {
+   hidden too; icons (a link's arrow, a menu caret) stay visible, and so does
+   the grid boot's span, so a button decoding and glitching at once shows
+   both. */
+[data-scramble].is-scrambling > :not(.scramble-overlay):not(.ofx-boot):not(svg):not(.svg-wrapper):not(.icon) {
   visibility: hidden;
 }
 
@@ -264,60 +261,153 @@ button > .scramble-overlay {
   display: inline-block;
 }
 
-/* Glitchium wrapper (span.ofx-glitch-wrap, see assets/ofx-glitch.js). The
-   script sets display:grid on it and Glitchium stacks the element and its
-   copies in one cell; these rules keep it sized like the element it wraps. */
-.ofx-glitch-wrap {
-  max-width: 100%;
-  min-width: 0;
-  /* One explicit column the size of the wrapper, so an element with a
-     percentage width (full-width buttons) resolves against the wrapper
-     instead of an auto track sized by its own content. */
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr);
-}
-
-/* Overlay mode, for Shopify's dynamic checkout button (Buy it now): the
-   wrapper sits over the real button, which is never moved, and only the
-   slices show (the base copy is visibility: hidden). */
-.ofx-glitch-wrap--overlay {
+/* Grid boot, the button glitch (span.ofx-boot, see assets/ofx-glitch.js).
+   A light line draws along the base while a grid rolls through the button
+   and fades. --ofx-boot-rgb is a brighter shade of the button's own color,
+   --ofx-boot-glow the color itself; the script sets both. The span never
+   takes pointer events, and the button keeps its size and shape. */
+.ofx-boot {
   position: absolute;
-  z-index: 1;
-  max-width: none;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
   pointer-events: none;
+  border-radius: inherit;
+  --ofx-boot-rgb: 128, 213, 255;
+  --ofx-boot-glow: 0, 171, 255;
 }
 
-/* Brand colors for the glitch slices (setting "Glitch colors: Brand").
-   Glitchium shows each copy as a shifted horizontal band; instead of its
-   random hue rotation and inversion, each copy is tinted with one of four
-   tones: the section's button color, its outline-label color, then the
-   OmniFlex neon cyan and magenta. White text with a red/cyan-style split
-   keeps the label legible inside a band. */
-.ofx-glitch-wrap > [data-ofx-copy][data-ofx-tone] {
-  color: #fff !important;
-  --ofx-tone-split: 2px;
+/* Overlay mode (Shopify's Buy it now): placed by the script. */
+.ofx-boot--overlay {
+  inset: auto;
 }
 
-.ofx-glitch-wrap > [data-ofx-copy][data-ofx-tone='1'] {
-  background-color: rgba(var(--ofx-glitch-color-1), 0.6) !important;
-  text-shadow: var(--ofx-tone-split) 0 rgba(var(--ofx-brand-magenta), 0.9),
-    calc(var(--ofx-tone-split) * -1) 0 rgba(var(--ofx-brand-cyan), 0.9);
+.ofx-boot__grid,
+.ofx-boot__line {
+  position: absolute;
+  opacity: 0;
 }
 
-.ofx-glitch-wrap > [data-ofx-copy][data-ofx-tone='2'] {
-  background-color: rgba(var(--ofx-glitch-color-2), 0.6) !important;
-  text-shadow: calc(var(--ofx-tone-split) * -1) 0 rgba(var(--ofx-brand-magenta), 0.9),
-    var(--ofx-tone-split) 0 rgba(var(--ofx-brand-cyan), 0.9);
+.ofx-boot__grid {
+  inset: 0;
+  background-image: linear-gradient(rgba(var(--ofx-boot-rgb), 0.85) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--ofx-boot-rgb), 0.85) 1px, transparent 1px);
+  background-size: 10px 10px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
 }
 
-.ofx-glitch-wrap > [data-ofx-copy][data-ofx-tone='3'] {
-  background-color: rgba(var(--ofx-brand-cyan), 0.55) !important;
-  text-shadow: var(--ofx-tone-split) 0 rgba(var(--ofx-brand-magenta), 0.9);
+.ofx-boot__line {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: rgb(var(--ofx-boot-rgb));
+  box-shadow: 0 0 6px rgb(var(--ofx-boot-glow)), 0 0 14px rgb(var(--ofx-boot-glow));
+  transform: scaleX(0);
 }
 
-.ofx-glitch-wrap > [data-ofx-copy][data-ofx-tone='4'] {
-  background-color: rgba(var(--ofx-brand-magenta), 0.55) !important;
-  text-shadow: calc(var(--ofx-tone-split) * -1) 0 rgba(var(--ofx-brand-cyan), 0.9);
+.ofx-boot.is-playing .ofx-boot__grid {
+  animation: ofx-boot-grid var(--ofx-glitch-duration) cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ofx-boot.is-playing .ofx-boot__line {
+  animation: ofx-boot-line var(--ofx-glitch-duration) cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes ofx-boot-grid {
+  0% {
+    opacity: 0;
+    background-position: 0 -10px;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    background-position: 0 10px;
+  }
+}
+
+@keyframes ofx-boot-line {
+  0% {
+    opacity: 1;
+    transform: scaleX(0);
+  }
+  45% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
+/* Image lock-on (span.ofx-lock, see assets/ofx-glitch.js): HUD corner
+   brackets on product media and card images. Color: Theme settings set
+   --ofx-lock-color when "Custom" is chosen; otherwise the color scheme's
+   button color of the section or card. The script sets the arm length. */
+.ofx-lock {
+  --ofx-lock-c: var(--ofx-lock-color, rgb(var(--color-button, 0, 171, 255)));
+  --ofx-lock-arm: 28px;
+  --ofx-lock-w: 3px;
+  position: absolute;
+  inset: 10px;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    linear-gradient(var(--ofx-lock-c), var(--ofx-lock-c)) 0 0 / var(--ofx-lock-arm) var(--ofx-lock-w),
+    linear-gradient(var(--ofx-lock-c), var(--ofx-lock-c)) 0 0 / var(--ofx-lock-w) var(--ofx-lock-arm),
+    linear-gradient(var(--ofx-lock-c), var(--ofx-lock-c)) 100% 0 / var(--ofx-lock-arm) var(--ofx-lock-w),
+    linear-gradient(var(--ofx-lock-c), var(--ofx-lock-c)) 100% 0 / var(--ofx-lock-w) var(--ofx-lock-arm),
+    linear-gradient(var(--ofx-lock-c), var(--ofx-lock-c)) 0 100% / var(--ofx-lock-arm) var(--ofx-lock-w),
+    linear-gradient(var(--ofx-lock-c), var(--ofx-lock-c)) 0 100% / var(--ofx-lock-w) var(--ofx-lock-arm),
+    linear-gradient(var(--ofx-lock-c), var(--ofx-lock-c)) 100% 100% / var(--ofx-lock-arm) var(--ofx-lock-w),
+    linear-gradient(var(--ofx-lock-c), var(--ofx-lock-c)) 100% 100% / var(--ofx-lock-w) var(--ofx-lock-arm);
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 4px var(--ofx-lock-c)) drop-shadow(0 0 10px var(--ofx-lock-c));
+  transition: opacity 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ofx-lock.is-playing {
+  animation: ofx-lock 560ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ofx-lock.is-held {
+  opacity: 1;
+  animation: ofx-lock-in 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes ofx-lock {
+  0% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  80% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@keyframes ofx-lock-in {
+  from {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -327,7 +417,8 @@ button > .scramble-overlay {
     animation: none !important;
   }
 
-  .ofx-glitch-wrap > [data-ofx-copy],
+  .ofx-boot,
+  .ofx-lock,
   [data-scramble] > .scramble-overlay {
     display: none !important;
   }
