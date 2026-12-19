@@ -1571,50 +1571,92 @@
       },
       {
         "type": "paragraph",
-        "content": "The slice glitch uses PowerGlitch (github.com/7PH/powerglitch, MIT). It loads only on pages that use it."
+        "content": "Buttons glitch with Glitchium (github.com/OrakomoRi/glitchium, MIT), loaded only on pages that use it. Other elements use a lighter CSS glitch."
+      },
+      {
+        "type": "select",
+        "id": "ofx_glitch_idle",
+        "label": "Idle glitch",
+        "options": [
+          { "value": "off", "label": "Off" },
+          { "value": "pulse", "label": "Pulse" },
+          { "value": "constant", "label": "Constant" }
+        ],
+        "default": "pulse",
+        "info": "Plays while the button is on screen, without a hover. Pulse: a short burst every 2 seconds. Constant: Glitchium's default, glitching nonstop. Visitors who reduce motion never see it."
+      },
+      {
+        "type": "select",
+        "id": "ofx_glitch_hover",
+        "label": "Hover glitch",
+        "options": [
+          { "value": "off", "label": "Off" },
+          { "value": "default", "label": "Default" },
+          { "value": "smooth", "label": "Smooth" }
+        ],
+        "default": "default",
+        "info": "Plays for the glitch duration when a button is hovered or focused. Default: Glitchium's jumpy slices. Smooth: slices glide between positions."
       },
       {
         "type": "range",
         "id": "ofx_glitch_duration",
         "label": "Glitch duration",
+        "info": "How long the hover glitch and the CSS glitch play.",
         "min": 200,
         "max": 1500,
         "step": 50,
         "unit": "ms",
-        "default": 800
+        "default": 400
       },
       {
         "type": "range",
-        "id": "ofx_glitch_slices",
-        "label": "Slice glitch: number of slices",
+        "id": "ofx_glitch_intensity",
+        "label": "Glitch intensity",
+        "info": "How often slices show and how far they shift. Glitchium's default is 70.",
+        "min": 10,
+        "max": 100,
+        "step": 5,
+        "unit": "%",
+        "default": 70
+      },
+      {
+        "type": "range",
+        "id": "ofx_glitch_layers",
+        "label": "Glitch layers",
+        "info": "Copies of the button used for slices. Glitchium's default is 5.",
         "min": 1,
-        "max": 20,
+        "max": 10,
         "step": 1,
-        "default": 6
+        "default": 5
       },
       {
         "type": "range",
-        "id": "ofx_glitch_speed",
-        "label": "Slice glitch: slice changes per second",
-        "info": "How often the slices jump to a new position. PowerGlitch's default is 15.",
+        "id": "ofx_glitch_fps",
+        "label": "Glitch frames per second",
+        "info": "How often the slices jump. Glitchium's default is 15.",
         "min": 5,
-        "max": 40,
-        "step": 1,
+        "max": 60,
+        "step": 5,
         "default": 15
       },
       {
-        "type": "checkbox",
-        "id": "ofx_glitch_hue",
-        "label": "Slice glitch: shift slice colors",
-        "info": "Hue-rotates each slice, PowerGlitch's default look. Off keeps the slices in the element's own colors.",
-        "default": true
+        "type": "select",
+        "id": "ofx_glitch_colors",
+        "label": "Glitch colors",
+        "options": [
+          { "value": "brand", "label": "OmniFlex and color scheme" },
+          { "value": "library", "label": "Glitchium random colors" },
+          { "value": "none", "label": "Button's own colors" }
+        ],
+        "default": "brand",
+        "info": "OmniFlex and color scheme tints the slices with the section's button colors and the OmniFlex neon cyan and magenta. Glitchium random colors rotates hues and inverts slices, which flashes."
       },
       {
         "type": "checkbox",
         "id": "ofx_glitch_shake",
-        "label": "Slice glitch: shake the element",
-        "info": "PowerGlitch's shake moves the whole button while it glitches. Off by default: a moving call to action can hurt conversion and accessibility.",
-        "default": false
+        "label": "Shake the button while it glitches",
+        "info": "Glitchium's default. Capped at 6 px so the button stays easy to click.",
+        "default": true
       },
       {
         "type": "select",
@@ -1652,18 +1694,18 @@
           { "value": "katakana", "label": "Katakana" }
         ],
         "default": "mixed",
-        "info": "Katakana glyphs are wider than Latin letters, so long headings are clipped to their own box while they decode."
+        "info": "Katakana glyphs are wider than Latin letters, so long labels are clipped to their own box while they decode."
       },
       {
         "type": "range",
         "id": "ofx_decode_duration",
         "label": "Decode duration",
         "info": "Keep it shorter than Glitch duration, so a button's label settles before its glitch ends.",
-        "min": 300,
+        "min": 200,
         "max": 2500,
-        "step": 50,
+        "step": 25,
         "unit": "ms",
-        "default": 650
+        "default": 325
       },
       {
         "type": "select",
@@ -1690,13 +1732,13 @@
         "type": "text",
         "id": "ofx_glitch_selector",
         "label": "Glitch these elements",
-        "info": "Comma-separated CSS selectors, e.g. .card__heading. Leave empty to keep the effects section-only. When filled, the effect scripts load on every page."
+        "info": "Comma-separated CSS selectors, e.g. .card__heading. Buttons get the Glitchium glitch, anything else the CSS glitch. Leave empty to keep the effects section-only. When filled, the effect scripts load on every page."
       },
       {
         "type": "text",
         "id": "ofx_decode_selector",
         "label": "Decode these elements",
-        "info": "Comma-separated CSS selectors. When filled, the effect scripts load on every page."
+        "info": "Comma-separated CSS selectors. Only links, buttons and menu items among them decode; titles and plain text never do. When filled, the effect scripts load on every page."
       }
     ]
   }
