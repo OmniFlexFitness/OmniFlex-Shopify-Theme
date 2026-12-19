@@ -30,7 +30,7 @@
   }
 
   .neon-button-group--stack-mobile .neon-button-group__item,
-  .neon-button-group--stack-mobile .neon-button-group__item .ofx-pg,
+  .neon-button-group--stack-mobile .neon-button-group__item .ofx-glitch-wrap,
   .neon-button-group--stack-mobile .neon-button-group__item .button {
     width: 100%;
   }

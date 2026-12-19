@@ -9,11 +9,10 @@
 
 {%- liquid
   assign heading_glitch = section.settings.heading_glitch | default: 'none'
-  assign heading_decode = section.settings.heading_decode | default: 'none'
   assign default_glitch = section.settings.button_glitch | default: 'none'
 
   assign fx_on = false
-  if heading_glitch != 'none' or heading_decode != 'none'
+  if heading_glitch != 'none'
     assign fx_on = true
   endif
   for block in section.blocks
@@ -53,7 +52,6 @@
   {% if fx_on %}
     data-ofx-fx
     data-ofx-glitch-headings="{{ heading_glitch }}"
-    data-ofx-decode-headings="{{ heading_decode }}"
   {% endif %}
 >
   <div class="page-width section-{{ section.id }}-padding">
@@ -185,19 +183,7 @@
     },
     {
       "type": "paragraph",
-      "content": "Hidden from visitors who ask their device to reduce motion. Each button can override the button effects."
-    },
-    {
-      "type": "select",
-      "id": "heading_decode",
-      "label": "Heading decode",
-      "options": [
-        { "value": "none", "label": "Off" },
-        { "value": "view", "label": "When scrolled into view" },
-        { "value": "hover", "label": "On hover" }
-      ],
-      "default": "none",
-      "info": "Off by default: decode is meant for links and buttons, not titles."
+      "content": "Timing and colors are set in Theme settings > Glitch & decode effects. Decode only runs on the buttons, never the heading. Hidden from visitors who ask their device to reduce motion. Each button can override the button effects."
     },
     {
       "type": "select",
@@ -217,7 +203,7 @@
       "label": "Button glitch",
       "options": [
         { "value": "none", "label": "Off" },
-        { "value": "slice", "label": "Slice" },
+        { "value": "slice", "label": "Glitchium slices" },
         { "value": "rgb-split", "label": "RGB split" },
         { "value": "chromatic-box", "label": "Chromatic" }
       ],
@@ -307,7 +293,7 @@
           "options": [
             { "value": "section", "label": "Same as section" },
             { "value": "none", "label": "Off" },
-            { "value": "slice", "label": "Slice" },
+            { "value": "slice", "label": "Glitchium slices" },
             { "value": "rgb-split", "label": "RGB split" },
             { "value": "chromatic-box", "label": "Chromatic" }
           ],
