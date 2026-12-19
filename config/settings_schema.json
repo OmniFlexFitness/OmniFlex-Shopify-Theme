@@ -1557,5 +1557,169 @@
         "unit": "%"
       }
     ]
+  },
+  {
+    "name": "Glitch & decode effects",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Defaults for the glitch and decode (text scramble) effects. Sections that support them (for example Rich text) turn them on per section; the scripts only load on pages that use them. Visitors who ask their device to reduce motion never see either effect."
+      },
+      {
+        "type": "header",
+        "content": "Glitch"
+      },
+      {
+        "type": "paragraph",
+        "content": "Buttons glitch with a grid boot: a light line draws along the base while a grid rolls through the button, in a brighter shade of the button's own color. Other elements use a lighter CSS glitch."
+      },
+      {
+        "type": "select",
+        "id": "ofx_glitch_idle",
+        "label": "Idle glitch",
+        "options": [
+          { "value": "off", "label": "Off" },
+          { "value": "pulse", "label": "Replay every 4 seconds" }
+        ],
+        "default": "pulse",
+        "info": "Replays the grid boot every 4 seconds while a button is on screen, without a hover. Visitors who reduce motion never see it."
+      },
+      {
+        "type": "range",
+        "id": "ofx_glitch_duration",
+        "label": "Glitch duration",
+        "info": "How long the grid boot and the CSS glitch play.",
+        "min": 200,
+        "max": 1500,
+        "step": 50,
+        "unit": "ms",
+        "default": 400
+      },
+      {
+        "type": "select",
+        "id": "ofx_glitch_trigger",
+        "label": "Button glitch trigger",
+        "options": [
+          { "value": "hover", "label": "Hover or keyboard focus" },
+          { "value": "click", "label": "Click or tap" },
+          { "value": "both", "label": "Both" }
+        ],
+        "default": "hover",
+        "info": "Click or tap only plays in full on buttons that stay on the page. On a link the page changes before the glitch finishes, by design, so the click is never delayed."
+      },
+      {
+        "type": "header",
+        "content": "Image lock-on"
+      },
+      {
+        "type": "checkbox",
+        "id": "ofx_lockon_images",
+        "label": "HUD lock-on on product and collection images",
+        "info": "On hover, HUD corner brackets snap onto product photos and product or collection card images, then release. Loads the effect scripts on every page. Visitors who reduce motion never see it.",
+        "default": true
+      },
+      {
+        "type": "select",
+        "id": "ofx_lockon_color_mode",
+        "label": "Lock-on color",
+        "options": [
+          { "value": "theme", "label": "Theme primary button color" },
+          { "value": "custom", "label": "Custom" }
+        ],
+        "default": "theme",
+        "info": "Theme primary button color: the button color of the color scheme below. Custom: the custom color below."
+      },
+      {
+        "type": "color_scheme",
+        "id": "ofx_lockon_scheme",
+        "label": "Theme color scheme for lock-on",
+        "info": "The color scheme your primary buttons use. The lock-on takes its button color.",
+        "default": "neon-purple"
+      },
+      {
+        "type": "color",
+        "id": "ofx_lockon_color",
+        "label": "Custom lock-on color",
+        "info": "Used when Lock-on color is Custom.",
+        "default": "#00ABFF"
+      },
+      {
+        "type": "checkbox",
+        "id": "ofx_lockon_hold",
+        "label": "Keep the brackets locked while hovered",
+        "info": "Off: they snap on and release. On: they stay until the pointer leaves the image.",
+        "default": false
+      },
+      {
+        "type": "header",
+        "content": "Decode"
+      },
+      {
+        "type": "checkbox",
+        "id": "ofx_decode_links",
+        "label": "Decode text links on hover",
+        "info": "Every text link and link-styled control across the store, such as menu, footer and inline links, View full details and Share. Skips titles and headings, buttons, icon-only links and the logo. Loads the effect scripts on every page.",
+        "default": true
+      },
+      {
+        "type": "select",
+        "id": "ofx_decode_charset",
+        "label": "Decode characters",
+        "options": [
+          { "value": "mixed", "label": "Mixed" },
+          { "value": "blocks", "label": "Blocks" },
+          { "value": "symbols", "label": "Symbols" },
+          { "value": "binary", "label": "Binary" },
+          { "value": "hex", "label": "Hex" },
+          { "value": "katakana", "label": "Katakana" }
+        ],
+        "default": "mixed",
+        "info": "Katakana glyphs are wider than Latin letters, so long labels are clipped to their own box while they decode."
+      },
+      {
+        "type": "range",
+        "id": "ofx_decode_duration",
+        "label": "Decode duration",
+        "info": "Keep it shorter than Glitch duration, so a button's label settles before its glitch ends.",
+        "min": 200,
+        "max": 2500,
+        "step": 25,
+        "unit": "ms",
+        "default": 325
+      },
+      {
+        "type": "select",
+        "id": "ofx_decode_color",
+        "label": "Decode glyph color",
+        "options": [
+          { "value": "rotate", "label": "Color scheme accents" },
+          { "value": "match", "label": "Same as the text" }
+        ],
+        "default": "rotate"
+      },
+      {
+        "type": "checkbox",
+        "id": "ofx_decode_replay",
+        "label": "Replay decode on every hover",
+        "info": "Off: each element decodes once per page view.",
+        "default": false
+      },
+      {
+        "type": "header",
+        "content": "Advanced: apply by CSS selector"
+      },
+      {
+        "type": "text",
+        "id": "ofx_glitch_selector",
+        "label": "Glitch these elements",
+        "info": "Comma-separated CSS selectors, e.g. .card__heading. Buttons get the grid boot, anything else the CSS glitch. Leave empty to keep the effects section-only. When filled, the effect scripts load on every page."
+      },
+      {
+        "type": "text",
+        "id": "ofx_decode_selector",
+        "label": "Decode these elements",
+        "info": "Comma-separated CSS selectors. Only links, buttons and menu items among them decode; titles and plain text never do. When filled, the effect scripts load on every page."
+      }
+    ]
   }
 ]
