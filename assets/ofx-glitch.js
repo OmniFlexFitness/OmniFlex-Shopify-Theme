@@ -495,10 +495,15 @@
     if (!el.hasAttribute(attr)) el.setAttribute(attr, value || '');
   }
 
+  // Never given an effect: PowerGlitch copies, and accessibility helpers
+  // that are hidden until focused (Dawn's "Skip to product information"
+  // link is a .button, so section button scopes would otherwise tag it).
+  var NEVER_FX = '[data-islayer], .skip-to-content-link, .visually-hidden';
+
   function tagEach(root, selector, fn) {
     var nodes = root.querySelectorAll(selector);
     for (var i = 0; i < nodes.length; i++) {
-      if (!nodes[i].closest('[data-islayer]')) fn(nodes[i]);
+      if (!nodes[i].closest(NEVER_FX)) fn(nodes[i]);
     }
   }
 
