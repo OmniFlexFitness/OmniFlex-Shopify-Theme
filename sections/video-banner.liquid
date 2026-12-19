@@ -1,5 +1,16 @@
 {{ 'section-image-banner.css' | asset_url | stylesheet_tag }}
 {{ 'section-video-banner.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign ofx_heading_glitch = section.settings.ofx_heading_glitch | default: 'none'
+  assign ofx_button_glitch = section.settings.ofx_button_glitch | default: 'none'
+  assign ofx_fx_on = false
+  if ofx_heading_glitch != 'none' or ofx_button_glitch != 'none' or section.settings.ofx_button_decode
+    assign ofx_fx_on = true
+  endif
+-%}
+{%- if ofx_fx_on -%}
+  {%- render 'ofx-glitch-assets' -%}
+{%- endif -%}
 
 {%- style -%}
   #Banner-{{ section.id }}::after {
@@ -94,7 +105,7 @@
     </div>
 
     <div class="banner__content banner__content--{{ section.settings.desktop_content_position }} page-width{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
-      <div class="banner__box content-container content-container--full-width-mobile color-{{ section.settings.color_scheme }} gradient">
+      <div class="banner__box content-container content-container--full-width-mobile color-{{ section.settings.color_scheme }} gradient"{% if ofx_fx_on %} data-ofx-fx data-ofx-glitch-headings="{{ ofx_heading_glitch }}" data-ofx-glitch-buttons="{{ ofx_button_glitch }}" data-ofx-decode-buttons="{% if section.settings.ofx_button_decode %}hover{% else %}none{% endif %}"{% endif %}>
         {%- for block in section.blocks -%}
           {%- case block.type -%}
             {%- when 'heading' -%}
@@ -330,6 +341,44 @@
       "label": "Show cover image on mobile instead of video",
       "default": false,
       "info": "Improves mobile performance by replacing the video with the cover image."
+    },
+    {
+      "type": "header",
+      "content": "Glitch & decode effects"
+    },
+    {
+      "type": "paragraph",
+      "content": "Applies to this banner's heading and buttons. Timing, colors and characters are set in Theme settings > Glitch & decode effects. Decode only runs on the buttons, never the heading. Hidden from visitors who ask their device to reduce motion."
+    },
+    {
+      "type": "select",
+      "id": "ofx_heading_glitch",
+      "label": "Heading glitch on hover",
+      "options": [
+        { "value": "none", "label": "Off" },
+        { "value": "chromatic-text", "label": "Chromatic" },
+        { "value": "rgb-split", "label": "RGB split" },
+        { "value": "flicker", "label": "Flicker" }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "select",
+      "id": "ofx_button_glitch",
+      "label": "Glitch on all buttons",
+      "options": [
+        { "value": "none", "label": "Off" },
+        { "value": "grid", "label": "Grid boot" },
+        { "value": "rgb-split", "label": "RGB split" },
+        { "value": "chromatic-box", "label": "Chromatic" }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "checkbox",
+      "id": "ofx_button_decode",
+      "label": "Decode all button labels on hover",
+      "default": false
     }
   ],
   "blocks": [
