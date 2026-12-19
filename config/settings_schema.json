@@ -1652,10 +1652,21 @@
         "info": "OmniFlex and color scheme tints the slices with the section's button colors and the OmniFlex neon cyan and magenta. Glitchium random colors rotates hues and inverts slices, which flashes."
       },
       {
+        "type": "range",
+        "id": "ofx_glitch_shift",
+        "label": "Glitch shift distance",
+        "info": "How far the slices move sideways. Glitchium's own distance is about a fifth of the button's width (80 px on a wide button).",
+        "min": 2,
+        "max": 60,
+        "step": 1,
+        "unit": "px",
+        "default": 8
+      },
+      {
         "type": "checkbox",
         "id": "ofx_glitch_shake",
         "label": "Shake the button while it glitches",
-        "info": "Glitchium's default. Capped at 6 px so the button stays easy to click.",
+        "info": "Glitchium's default. Moves the button by at most half the shift distance.",
         "default": true
       },
       {

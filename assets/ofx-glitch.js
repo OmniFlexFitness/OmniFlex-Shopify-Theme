@@ -38,7 +38,7 @@
  *   - The CSS shake and flicker types are never applied to buttons or
  *     links: they fall back to slice (buttons) or chromatic-box (other
  *     controls). Glitchium's own shake on buttons is a theme setting,
- *     capped at a few pixels.
+ *     capped at half the theme's shift distance.
  *   - The decode draws in an aria-hidden overlay; the real text node is
  *     never rewritten, so screen readers and SEO see the original copy.
  */
@@ -310,10 +310,9 @@
       else if (/^H[1-6]$/.test(el.tagName)) type = global.typeHeading || 'chromatic-text';
       else type = global.typeBox || 'chromatic-box';
     }
-    // Glitchium (type slice) is for buttons only. Shopify renders and
-    // manages the dynamic checkout button and the slice glitch re-parents its
-    // element, so it gets the CSS-only chromatic box instead.
-    if (type === 'slice' && (!isButtonLike(el) || el.closest('.shopify-payment-button'))) type = 'chromatic-box';
+    // Glitchium (type slice) is for buttons only. (Shopify's dynamic checkout
+    // button gets it through an overlay, see bindSlice.)
+    if (type === 'slice' && !isButtonLike(el)) type = 'chromatic-box';
     // No shake or flicker on calls to action (see header comment).
     if (MOTION_TYPES.indexOf(type) !== -1 && el.matches(INTERACTIVE_SELECTOR)) {
       type = isButtonLike(el) ? 'slice' : 'chromatic-box';
@@ -331,6 +330,7 @@
       fps: Math.min(60, positiveInt(global.fps, 15)),
       colors: ['brand', 'library', 'none'].indexOf(global.colors) !== -1 ? global.colors : 'brand',
       shake: global.shake !== false,
+      shift: Math.min(60, positiveInt(global.shift, 8)),
     };
   }
 
@@ -376,15 +376,22 @@
    *   - Colors: by default the copies are tinted with the section's scheme
    *     colors and OmniFlex neon (CSS [data-ofx-tone]) instead of
    *     Glitchium's random hue rotation, saturation and inversion.
-   *   - Shake: Glitchium moves the original by a percentage of its size
-   *     (about 5% at the default intensity, 20 px on a 400 px button); it
-   *     is capped at SHAKE_MAX_PX.
+   *   - Distance: Glitchium shifts slices and shakes the original by a
+   *     percentage of the button's width (slices up to about a fifth of it,
+   *     80 px on a 400 px button). Slices are capped at the theme's shift
+   *     distance in pixels (capSliceShift) and the shake at half of it.
+   *   - Shopify's dynamic checkout button (Buy it now) lives inside Shopify's
+   *     own custom elements, which manage it. It is never moved: Glitchium
+   *     runs on an inert copy laid over it (overlay mode), with only the
+   *     slices showing, so the real button, its click and its decode are
+   *     untouched.
    */
   var COPY_ATTR = 'data-ofx-copy';
-  var SHAKE_MAX_PX = 6;
+  var MANAGED_SELECTOR = '.shopify-payment-button, shopify-accelerated-checkout, shopify-buy-it-now-button';
   // Glitchium's own defaults (dist/glitchium.min.js v1.0.1); the theme
   // settings default to the same intensity, layers and fps.
   var GLITCHIUM_SHAKE_INTENSITY = 0.15;
+  var GLITCHIUM_SLICE = { minHeight: 0.02, maxHeight: 0.2 };
   // "Pulse" idle: Glitchium's glitchTimeSpan on its fixed 2 s cycle, the
   // same burst window as the PowerGlitch "Medium" fixed animation.
   var PULSE_SPAN = { start: 0.5, end: 0.7 };
@@ -399,6 +406,7 @@
         var done = function () {
           if (typeof window.Glitchium !== 'function') return reject(new Error('Glitchium did not load'));
           glitchiumInstance = new window.Glitchium();
+          capSliceShift(glitchiumInstance);
           resolve(glitchiumInstance);
         };
         if (typeof window.Glitchium === 'function') return done();
@@ -415,6 +423,28 @@
       });
     }
     return glitchiumLoading;
+  }
+
+  /**
+   * Glitchium has no option for how far slices shift: it is intensity * 30%
+   * of the width either way. After it positions a slice, scale the shift by
+   * the factor stored on the copy (layer._ofxShiftK, set in build). Wraps
+   * the two slice methods of the vendored v1.0.1; if a future version
+   * renames them, slices simply keep Glitchium's own distance.
+   */
+  function capSliceShift(instance) {
+    ['_updateSlice', '_updateSliceInterpolated'].forEach(function (name) {
+      var original = instance[name];
+      if (typeof original !== 'function') return;
+      instance[name] = function (layer) {
+        original.apply(this, arguments);
+        var k = layer._ofxShiftK;
+        if (typeof k !== 'number' || k >= 1) return;
+        layer.style.transform = layer.style.transform.replace(/translate3d\(([-+\d.e]+)%/, function (m, x) {
+          return 'translate3d(' + (parseFloat(x) * k).toFixed(3) + '%';
+        });
+      };
+    });
   }
 
   var LAYER_STRIP = [
@@ -442,15 +472,19 @@
       // Brand colors come from CSS tints on the copies (sanitizeLayers);
       // 'library' keeps Glitchium's random hue, saturate and invert.
       filters: cfg.colors === 'library',
-      slice: { hueRotate: cfg.colors === 'library' },
+      // Always pass the whole slice object: Glitchium v1.0.1 spreads the
+      // caller's options over its defaults before merging `slice`, so a
+      // partial object loses minHeight/maxHeight, the clip-path becomes
+      // NaN and each copy shows the whole button instead of a thin band.
+      slice: { minHeight: GLITCHIUM_SLICE.minHeight, maxHeight: GLITCHIUM_SLICE.maxHeight, hueRotate: cfg.colors === 'library' },
       shake: cfg.shake,
       shakeIntensity: GLITCHIUM_SHAKE_INTENSITY,
     };
     if (cfg.shake) {
       // Glitchium moves the original by up to intensity * shakeIntensity / 2
-      // of its own width; keep that under SHAKE_MAX_PX.
+      // of its own width; keep that under half the shift distance.
       var w = el.offsetWidth || 1;
-      opts.shakeIntensity = Math.min(GLITCHIUM_SHAKE_INTENSITY, (2 * SHAKE_MAX_PX) / (cfg.intensity * w));
+      opts.shakeIntensity = Math.min(GLITCHIUM_SHAKE_INTENSITY, Math.max(1, cfg.shift / 2) * 2 / (cfg.intensity * w));
     }
     if (mode === 'idle') {
       if (cfg.idle === 'pulse') opts.glitchTimeSpan = { start: PULSE_SPAN.start, end: PULSE_SPAN.end };
@@ -467,23 +501,28 @@
    * tech, and give each one a brand tone (scheme colors + OmniFlex neon,
    * CSS [data-ofx-tone]).
    */
-  function sanitizeLayers(wrap, el, colors) {
+  function makeInert(layer) {
+    layer.setAttribute(COPY_ATTR, '');
+    [layer].concat(Array.prototype.slice.call(layer.querySelectorAll('[id], [name], [form]'))).forEach(function (node) {
+      LAYER_STRIP.forEach(function (attr) {
+        node.removeAttribute(attr);
+      });
+    });
+    var overlay = layer.querySelector('.scramble-overlay');
+    if (overlay) overlay.remove();
+    layer.classList.remove('is-scrambling');
+    layer.setAttribute('aria-hidden', 'true');
+    layer.setAttribute('inert', '');
+    layer.setAttribute('tabindex', '-1');
+    if (layer.tagName === 'BUTTON') layer.setAttribute('type', 'button');
+  }
+
+  function sanitizeLayers(wrap, base, colors, shiftK) {
     var n = 0;
     Array.prototype.forEach.call(wrap.children, function (layer) {
-      if (layer === el) return;
-      layer.setAttribute(COPY_ATTR, '');
-      [layer].concat(Array.prototype.slice.call(layer.querySelectorAll('[id], [name], [form]'))).forEach(function (node) {
-        LAYER_STRIP.forEach(function (attr) {
-          node.removeAttribute(attr);
-        });
-      });
-      var overlay = layer.querySelector('.scramble-overlay');
-      if (overlay) overlay.remove();
-      layer.classList.remove('is-scrambling');
-      layer.setAttribute('aria-hidden', 'true');
-      layer.setAttribute('inert', '');
-      layer.setAttribute('tabindex', '-1');
-      if (layer.tagName === 'BUTTON') layer.setAttribute('type', 'button');
+      if (layer === base) return;
+      makeInert(layer);
+      layer._ofxShiftK = shiftK;
       if (colors === 'brand') layer.setAttribute('data-ofx-tone', String((n % 4) + 1));
       n++;
     });
@@ -496,14 +535,56 @@
     loadGlitchium()
       .then(function (glitchium) {
         if (!el.isConnected || !el.parentNode) return;
+        var managed = el.closest(MANAGED_SELECTOR);
         var wrap = document.createElement('span');
         wrap.className = 'ofx-glitch-wrap';
-        el.parentNode.insertBefore(wrap, el);
-        wrap.appendChild(el);
-        // Glitchium's own containers do this; with createContainers: false
-        // the wrapper and the original need it from us.
-        wrap.style.display = /^inline/.test(window.getComputedStyle(el).display) ? 'inline-grid' : 'grid';
-        el.style.gridArea = '1 / 1 / -1 / -1';
+        var base; // what Glitchium shakes and copies: el, or its overlay copy
+        var host = null; // overlay mode: positioned ancestor outside Shopify's elements
+
+        function cloneBase() {
+          var copy = el.cloneNode(true);
+          makeInert(copy);
+          copy.style.margin = '0';
+          copy.style.width = '100%';
+          copy.style.height = '100%';
+          copy.style.gridArea = '1 / 1 / -1 / -1';
+          return copy;
+        }
+
+        // Overlay mode: lay the wrapper exactly over the real button.
+        function place() {
+          if (!host) return true;
+          if (!el.isConnected) return false;
+          var r = el.getBoundingClientRect();
+          var h = host.getBoundingClientRect();
+          wrap.style.left = r.left - h.left - host.clientLeft + 'px';
+          wrap.style.top = r.top - h.top - host.clientTop + 'px';
+          wrap.style.width = r.width + 'px';
+          wrap.style.height = r.height + 'px';
+          return true;
+        }
+
+        if (managed) {
+          host = (el.closest('.shopify-payment-button') || managed).parentElement;
+          if (window.getComputedStyle(host).position === 'static') host.style.position = 'relative';
+          wrap.className += ' ofx-glitch-wrap--overlay';
+          wrap.setAttribute('aria-hidden', 'true');
+          base = cloneBase();
+          wrap.appendChild(base);
+          host.appendChild(wrap);
+          wrap.style.display = 'grid';
+          place();
+          if ('ResizeObserver' in window) new ResizeObserver(place).observe(el);
+          window.addEventListener('resize', place);
+        } else {
+          el.parentNode.insertBefore(wrap, el);
+          wrap.appendChild(el);
+          base = el;
+          // Glitchium's own containers do this; with createContainers: false
+          // the wrapper and the original need it from us.
+          wrap.style.display = /^inline/.test(window.getComputedStyle(el).display) ? 'inline-grid' : 'grid';
+          el.style.gridArea = '1 / 1 / -1 / -1';
+        }
 
         var control = null;
         var mode = null; // 'idle' | 'hover'
@@ -511,13 +592,14 @@
         var visible = false;
         var hovering = false;
         var hoverTimer = null;
+        var gone = false;
 
         // Glitchium's stop() and destroy() leave transform/clip-path "none"
         // inline on the original, which would block the theme's own styles.
         function clearOriginal() {
-          el.style.transform = '';
-          el.style.clipPath = '';
-          el.style.opacity = '';
+          base.style.transform = '';
+          base.style.clipPath = '';
+          base.style.opacity = '';
         }
 
         function stop() {
@@ -526,21 +608,39 @@
           clearOriginal();
         }
 
+        // Shopify replaced its button: drop this overlay (the new button is
+        // bound afresh by the scan).
+        function teardown() {
+          stop();
+          gone = true;
+          if (control) control.destroy();
+          wrap.remove();
+          window.removeEventListener('resize', place);
+        }
+
         // Remove the previous copies and build a new set for this mode.
         function build(nextMode) {
           stop();
           if (control) control.destroy();
           Array.prototype.slice.call(wrap.children).forEach(function (child) {
-            if (child !== el) child.remove();
+            if (child !== base) child.remove();
           });
           clearOriginal();
-          control = glitchium.glitch(wrap, glitchiumOptions(el, cfg, nextMode));
+          // An overlay's base copy stays hidden (only the slices show over
+          // the real button); Glitchium copies it, so show it while it does.
+          if (host) base.style.visibility = '';
+          control = glitchium.glitch(wrap, glitchiumOptions(base, cfg, nextMode));
+          if (host) base.style.visibility = 'hidden';
           mode = nextMode;
-          sanitizeLayers(wrap, el, cfg.colors);
+          // Slices shift by up to intensity * 30% of the width; scale that
+          // down to the theme's shift distance in pixels.
+          var maxShift = (cfg.intensity * 30 * (base.offsetWidth || 1)) / 100;
+          sanitizeLayers(wrap, base, cfg.colors, Math.min(1, cfg.shift / maxShift));
         }
 
         function start(nextMode) {
-          if (reducedMotion()) return;
+          if (gone || reducedMotion()) return;
+          if (!place()) return teardown();
           if (mode !== nextMode) build(nextMode);
           control.start();
           running = true;
@@ -557,11 +657,16 @@
 
         if (idleOn) {
           if ('IntersectionObserver' in window) {
-            new IntersectionObserver(function (entries) {
+            var io = new IntersectionObserver(function (entries) {
+              if (!el.isConnected) {
+                io.disconnect();
+                return teardown();
+              }
               visible = entries[0].isIntersecting;
               if (visible) idleStart();
               else idleStop();
-            }).observe(wrap);
+            });
+            io.observe(host ? el : wrap);
           } else {
             visible = true;
             idleStart();
@@ -590,8 +695,14 @@
           if (!real) return;
           clearTimeout(refreshTimer);
           refreshTimer = setTimeout(function () {
-            if (hovering || !mode) return;
+            if (gone || hovering || !mode) return;
+            if (!el.isConnected) return teardown();
             var wasRunning = running;
+            if (host) {
+              var fresh = cloneBase();
+              wrap.replaceChild(fresh, base);
+              base = fresh;
+            }
             build(mode);
             if (wasRunning) start(mode);
           }, 200);
