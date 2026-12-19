@@ -344,6 +344,72 @@ button > .scramble-overlay {
   }
 }
 
+/* Image lock-on (span.ofx-lock, see assets/ofx-glitch.js): HUD corner
+   brackets on product media and card images. Color: Theme settings set
+   --ofx-lock-color when "Custom" is chosen; otherwise the color scheme's
+   button color of the section or card. The script sets the arm length. */
+.ofx-lock {
+  --ofx-lock-c: var(--ofx-lock-color, rgb(var(--color-button, 0, 171, 255)));
+  --ofx-lock-arm: 28px;
+  --ofx-lock-w: 3px;
+  position: absolute;
+  inset: 10px;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    linear-gradient(var(--ofx-lock-c), var(--ofx-lock-c)) 0 0 / var(--ofx-lock-arm) var(--ofx-lock-w),
+    linear-gradient(var(--ofx-lock-c), var(--ofx-lock-c)) 0 0 / var(--ofx-lock-w) var(--ofx-lock-arm),
+    linear-gradient(var(--ofx-lock-c), var(--ofx-lock-c)) 100% 0 / var(--ofx-lock-arm) var(--ofx-lock-w),
+    linear-gradient(var(--ofx-lock-c), var(--ofx-lock-c)) 100% 0 / var(--ofx-lock-w) var(--ofx-lock-arm),
+    linear-gradient(var(--ofx-lock-c), var(--ofx-lock-c)) 0 100% / var(--ofx-lock-arm) var(--ofx-lock-w),
+    linear-gradient(var(--ofx-lock-c), var(--ofx-lock-c)) 0 100% / var(--ofx-lock-w) var(--ofx-lock-arm),
+    linear-gradient(var(--ofx-lock-c), var(--ofx-lock-c)) 100% 100% / var(--ofx-lock-arm) var(--ofx-lock-w),
+    linear-gradient(var(--ofx-lock-c), var(--ofx-lock-c)) 100% 100% / var(--ofx-lock-w) var(--ofx-lock-arm);
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 4px var(--ofx-lock-c)) drop-shadow(0 0 10px var(--ofx-lock-c));
+  transition: opacity 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ofx-lock.is-playing {
+  animation: ofx-lock 560ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ofx-lock.is-held {
+  opacity: 1;
+  animation: ofx-lock-in 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes ofx-lock {
+  0% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  80% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@keyframes ofx-lock-in {
+  from {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   [data-fx-glitch-type],
   [data-fx-glitch-type]:hover,
@@ -352,6 +418,7 @@ button > .scramble-overlay {
   }
 
   .ofx-boot,
+  .ofx-lock,
   [data-scramble] > .scramble-overlay {
     display: none !important;
   }

@@ -23,6 +23,11 @@
  * icon-only links, the logo and links that wrap onto several lines.
  * data-ofx-no-decode on an element or ancestor opts it out.
  *
+ * Image lock-on (Theme settings > "HUD lock-on on product and
+ * collection images", on by default): HUD corner brackets snap onto product
+ * media and product / collection card images on hover, in the color
+ * scheme's button color or a custom color.
+ *
  * Section scopes: a wrapper with data-ofx-fx tags its own descendants:
  *   data-ofx-glitch-buttons="grid"        every .button inside glitches with that type
  *                                         ("slice", the earlier name, means grid)
@@ -516,6 +521,70 @@
     }
   }
 
+  /* ---------------- Image lock-on ----------------
+   * HUD corner brackets snap in from outside and lock onto the corners of a
+   * big image, then release (or, with "Keep locked while hovered", stay
+   * until the pointer leaves). Drawn by one aria-hidden, click-through
+   * span.ofx-lock inside the image's box; colors and timing are in CSS.
+   */
+  var LOCK_ARM_MIN = 16;
+  var LOCK_ARM_MAX = 40;
+  var LOCK_MS = 560;
+
+  function bindLock(target, trigger, hold) {
+    if (target.hasAttribute('data-ofx-lock-bound')) return;
+    target.setAttribute('data-ofx-lock-bound', '');
+    if (window.getComputedStyle(target).position === 'static') target.style.position = 'relative';
+    var fx = document.createElement('span');
+    fx.className = 'ofx-lock';
+    fx.setAttribute('aria-hidden', 'true');
+    target.appendChild(fx);
+    var timer = null;
+
+    function play() {
+      if (reducedMotion()) return;
+      if (fx.parentNode !== target) target.appendChild(fx);
+      // Bracket arms scale with the image: about 9% of its short side.
+      var r = target.getBoundingClientRect();
+      var arm = Math.round(Math.max(LOCK_ARM_MIN, Math.min(LOCK_ARM_MAX, Math.min(r.width, r.height) * 0.09)));
+      fx.style.setProperty('--ofx-lock-arm', arm + 'px');
+      fx.classList.remove('is-playing', 'is-held');
+      void fx.offsetWidth; // restart the animation
+      fx.classList.add(hold ? 'is-held' : 'is-playing');
+      if (!hold) {
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          fx.classList.remove('is-playing');
+        }, LOCK_MS + 50);
+      }
+    }
+    function release() {
+      fx.classList.remove('is-held');
+    }
+    trigger.addEventListener('mouseenter', play);
+    trigger.addEventListener('focusin', play);
+    if (hold) {
+      trigger.addEventListener('mouseleave', release);
+      trigger.addEventListener('focusout', release);
+    }
+  }
+
+  /** Theme setting: lock-on for product media and card images. */
+  function applyLockOn() {
+    var c = config().lockon;
+    if (!c || !c.enabled) return;
+    var hold = !!c.hold;
+    // Product and collection cards: the image box, triggered by the whole card.
+    tagEach(document, '.card__inner .card__media', function (media) {
+      var inner = media.closest('.card__inner');
+      if (inner) bindLock(inner, inner.closest('.card-wrapper') || inner, hold);
+    });
+    // Product pages and Featured product: each media item.
+    tagEach(document, '.product-media-container', function (el) {
+      bindLock(el, el, hold);
+    });
+  }
+
   /* ================================================================
      Opt-in scanning
      ================================================================ */
@@ -527,7 +596,7 @@
   // Never given an effect: the grid boot's own span, and accessibility helpers
   // that are hidden until focused (Dawn's "Skip to product information"
   // link is a .button, so section button scopes would otherwise tag it).
-  var NEVER_FX = '.ofx-boot, .skip-to-content-link, .visually-hidden';
+  var NEVER_FX = '.ofx-boot, .ofx-lock, .skip-to-content-link, .visually-hidden';
 
   function tagEach(root, selector, fn) {
     var nodes = root.querySelectorAll(selector);
@@ -622,6 +691,7 @@
     applySelectorOptIns();
     applyLinkDecode();
     applyScopes();
+    applyLockOn();
     // Glitch first: it may wrap an element's children (glitchTarget), which
     // must happen before the decode overlay is appended.
     tagEach(document, '[data-fx-glitch]:not([data-gl-bound])', bindGlitch);
@@ -671,6 +741,7 @@
           if (
             node.nodeType === 1 &&
             !node.classList.contains('ofx-boot') &&
+            !node.classList.contains('ofx-lock') &&
             !node.classList.contains('scramble-overlay') &&
             !mutations[i].target.closest('.scramble-overlay')
           ) {

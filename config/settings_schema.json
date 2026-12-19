@@ -1609,6 +1609,42 @@
       },
       {
         "type": "header",
+        "content": "Image lock-on"
+      },
+      {
+        "type": "checkbox",
+        "id": "ofx_lockon_images",
+        "label": "HUD lock-on on product and collection images",
+        "info": "On hover, HUD corner brackets snap onto product photos and product or collection card images, then release. Loads the effect scripts on every page. Visitors who reduce motion never see it.",
+        "default": true
+      },
+      {
+        "type": "select",
+        "id": "ofx_lockon_color_mode",
+        "label": "Lock-on color",
+        "options": [
+          { "value": "scheme", "label": "Color scheme button color" },
+          { "value": "custom", "label": "Custom" }
+        ],
+        "default": "scheme",
+        "info": "Color scheme: each section's or card's button color, so it follows your theme colors. Custom: the color below, everywhere."
+      },
+      {
+        "type": "color",
+        "id": "ofx_lockon_color",
+        "label": "Custom lock-on color",
+        "info": "Used when Lock-on color is Custom.",
+        "default": "#00ABFF"
+      },
+      {
+        "type": "checkbox",
+        "id": "ofx_lockon_hold",
+        "label": "Keep the brackets locked while hovered",
+        "info": "Off: they snap on and release. On: they stay until the pointer leaves the image.",
+        "default": false
+      },
+      {
+        "type": "header",
         "content": "Decode"
       },
       {

@@ -18,6 +18,10 @@
       idle: {{ settings.ofx_glitch_idle | default: 'pulse' | json }},
       trigger: {{ settings.ofx_glitch_trigger | default: 'hover' | json }}
     },
+    lockon: {
+      enabled: {% if settings.ofx_lockon_images == false %}false{% else %}true{% endif %},
+      hold: {% if settings.ofx_lockon_hold %}true{% else %}false{% endif %}
+    },
     decode: {
       charset: {{ settings.ofx_decode_charset | default: 'mixed' | json }},
       duration: {{ settings.ofx_decode_duration | default: 325 | json }},
@@ -33,6 +37,11 @@
   Not render-blocking: the styles only matter once a visitor hovers, scrolls
   or the runtime tags an element, all after first paint (Dawn's own pattern).
 {%- endcomment -%}
+{%- if settings.ofx_lockon_color_mode == 'custom' and settings.ofx_lockon_color != blank -%}
+  <style>
+    :root { --ofx-lock-color: {{ settings.ofx_lockon_color }}; }
+  </style>
+{%- endif -%}
 <link rel="stylesheet" href="{{ 'ofx-glitch.css' | asset_url }}" media="print" onload="this.media='all'">
 <noscript>{{ 'ofx-glitch.css' | asset_url | stylesheet_tag }}</noscript>
 <script src="{{ 'ofx-glitch.js' | asset_url }}" defer="defer"></script>
