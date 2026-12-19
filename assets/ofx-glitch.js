@@ -7,13 +7,13 @@
  *
  * Markup API (all opt-in):
  *   data-fx-glitch                   element glitches
- *   data-fx-glitch-type="..."        slice (PowerGlitch) | chromatic-text | chromatic-box |
+ *   data-fx-glitch-type="..."        slice (Glitchium) | chromatic-text | chromatic-box |
  *                                    rgb-split | shake | flicker
  *   data-fx-glitch-trigger="..."     hover (default) | click | both
  *   data-scramble                    element plays the decode (text scramble)
  *   data-scramble-trigger="..."      hover (default) | view (first time it scrolls into view)
  *   data-scramble-charset="..."      mixed | blocks | symbols | binary | hex | katakana
- *   data-scramble-duration="650"     ms
+ *   data-scramble-duration="325"     ms
  *   data-scramble-replay="always"    replay on every hover (default: once)
  *
  * Site-wide link decode (Theme settings > Glitch & decode effects >
@@ -26,15 +26,19 @@
  * Section scopes: a wrapper with data-ofx-fx tags its own descendants:
  *   data-ofx-glitch-buttons="slice"       every .button inside glitches with that type
  *   data-ofx-glitch-headings="rgb-split"  every h1-h3 inside glitches with that type
- *   data-ofx-decode-headings="view"       every h1-h3 inside decodes (hover | view)
  *   data-ofx-decode-buttons="hover"       every .button inside decodes
  *
  * Safety rules:
  *   - Nothing runs under prefers-reduced-motion: reduce (checked on every
  *     trigger, so changing the OS setting mid-visit takes effect).
- *   - shake and flicker are never applied to buttons or links: moving or
- *     flashing a call to action hurts conversion and accessibility, so they
- *     fall back to slice (buttons) or chromatic-box (other controls).
+ *   - The slice glitch (Glitchium) runs only on buttons; anything else
+ *     asking for it gets the CSS chromatic-box glitch.
+ *   - The decode runs only on interactive text (links, buttons, menu
+ *     items), never on headings, titles or plain text, however tagged.
+ *   - The CSS shake and flicker types are never applied to buttons or
+ *     links: they fall back to slice (buttons) or chromatic-box (other
+ *     controls). Glitchium's own shake on buttons is a theme setting,
+ *     capped at a few pixels.
  *   - The decode draws in an aria-hidden overlay; the real text node is
  *     never rewritten, so screen readers and SEO see the original copy.
  */
@@ -64,7 +68,14 @@
   var LINK_SELECTOR = 'a[href], summary.header__menu-item, summary.menu-drawer__menu-item, .link';
   var LINK_EXCLUDE =
     '.button, h1, h2, h3, h4, h5, h6, .card__heading, .header__heading, .header__heading-link, ' +
-    '.skip-to-content-link, .shopify-payment-button, [data-islayer], .scramble-overlay, [data-ofx-no-decode]';
+    '.skip-to-content-link, .shopify-payment-button, [data-ofx-copy], .scramble-overlay, [data-ofx-no-decode]';
+  // Decode only ever runs on text a visitor can interact with (links, nav
+  // items, buttons), never on titles or plain text, whatever tagged it.
+  var DECODE_ALLOWED =
+    'a[href], button, summary, [role="button"], [role="link"], [role="menuitem"], .link, ' +
+    'input[type="submit"], input[type="button"]';
+  var DECODE_NEVER = 'h1, h2, h3, h4, h5, h6, .card__heading';
+
   // Text inside these never counts as a link's visible label.
   var HIDDEN_TEXT = '.visually-hidden, svg, script, style, template, [hidden], .scramble-overlay, .loading__spinner';
 
@@ -103,7 +114,7 @@
     return {
       charset: CHARSETS[charsetName] || CHARSETS.mixed,
       colorMode: cascadeAttr(el, 'data-scramble-color') || global.color || 'rotate',
-      duration: positiveInt(cascadeAttr(el, 'data-scramble-duration') || global.duration, 650),
+      duration: positiveInt(cascadeAttr(el, 'data-scramble-duration') || global.duration, 325),
     };
   }
 
@@ -213,6 +224,7 @@
   function bindScramble(el) {
     if (el.hasAttribute('data-scramble-bound')) return;
     el.setAttribute('data-scramble-bound', '');
+    if (!el.matches(DECODE_ALLOWED) || el.closest(DECODE_NEVER)) return;
 
     // The overlay is created on first play, so tagging every link on a page
     // adds no DOM until a visitor actually hovers one.
@@ -298,9 +310,10 @@
       else if (/^H[1-6]$/.test(el.tagName)) type = global.typeHeading || 'chromatic-text';
       else type = global.typeBox || 'chromatic-box';
     }
-    // Shopify renders and manages the dynamic checkout button; the slice
-    // glitch re-parents its element, so use the CSS-only chromatic box there.
-    if (type === 'slice' && el.closest('.shopify-payment-button')) type = 'chromatic-box';
+    // Glitchium (type slice) is for buttons only. Shopify renders and
+    // manages the dynamic checkout button and the slice glitch re-parents its
+    // element, so it gets the CSS-only chromatic box instead.
+    if (type === 'slice' && (!isButtonLike(el) || el.closest('.shopify-payment-button'))) type = 'chromatic-box';
     // No shake or flicker on calls to action (see header comment).
     if (MOTION_TYPES.indexOf(type) !== -1 && el.matches(INTERACTIVE_SELECTOR)) {
       type = isButtonLike(el) ? 'slice' : 'chromatic-box';
@@ -310,11 +323,14 @@
     return {
       type: type,
       trigger: trigger,
-      duration: positiveInt(el.getAttribute('data-fx-glitch-duration') || global.duration, 800),
-      slices: Math.min(20, positiveInt(el.getAttribute('data-fx-glitch-slices') || global.slices, 6)),
-      speed: Math.min(60, positiveInt(global.speed, 15)),
-      hue: global.hue !== false,
-      shake: global.shake === true,
+      duration: positiveInt(el.getAttribute('data-fx-glitch-duration') || global.duration, 400),
+      idle: ['off', 'pulse', 'constant'].indexOf(global.idle) !== -1 ? global.idle : 'pulse',
+      hover: ['off', 'default', 'smooth'].indexOf(global.hover) !== -1 ? global.hover : 'default',
+      intensity: Math.min(100, positiveInt(global.intensity, 70)) / 100,
+      layers: Math.min(10, positiveInt(global.layers, 5)),
+      fps: Math.min(60, positiveInt(global.fps, 15)),
+      colors: ['brand', 'library', 'none'].indexOf(global.colors) !== -1 ? global.colors : 'brand',
+      shake: global.shake !== false,
     };
   }
 
@@ -337,49 +353,68 @@
     if (cfg.type === 'slice') bindSlice(el, cfg);
   }
 
-  /* ---------------- Slice glitch: PowerGlitch ----------------
-   * https://github.com/7PH/powerglitch (MIT), vendored as
-   * assets/powerglitch.min.js and loaded on demand from
-   * window.OmniFlexNeonConfig.powerGlitchUrl, so pages without a slice
-   * glitch never download it.
+  /* ---------------- Slice glitch: Glitchium ----------------
+   * https://github.com/OrakomoRi/glitchium (MIT), vendored as
+   * assets/glitchium.min.js and loaded on demand from
+   * window.OmniFlexNeonConfig.glitchiumUrl, so pages without a slice glitch
+   * never download it.
    *
-   * PowerGlitch stacks copies of the element in a CSS grid and animates
-   * clipped, shifted, hue-rotated slices of them. Integration rules:
-   *   - One wrapper of ours (span.ofx-pg, createContainers: false) instead
-   *     of PowerGlitch's two divs, keeping flex/grid layouts intact.
-   *   - playMode 'manual': we start it on hover/focus (or click) after the
-   *     reduced-motion check; its own hover mode cancels on mouse-out.
+   * Glitchium stacks copies of the element in a CSS grid and, on its own
+   * requestAnimationFrame loop, shows clipped, sideways-shifted slices of
+   * them while it shakes the original. Integration rules:
+   *   - One wrapper of ours (span.ofx-glitch-wrap, createContainers: false)
+   *     instead of Glitchium's two divs, keeping flex/grid layouts intact.
+   *   - playMode 'manual': we start and stop it, after the reduced-motion
+   *     check. Glitchium has no duration; the hover glitch runs for the
+   *     theme's glitch duration, the idle glitch while the button is on
+   *     screen.
+   *   - Each glitch() call appends a new set of copies, so the old set is
+   *     removed first (rebuild).
    *   - Copies are made inert: aria-hidden, inert, no ids, names or form
    *     links, buttons type=button, effect markers removed, so a copy of
    *     Add to cart can never submit, take focus or reach assistive tech.
-   *   - Shake (on by default in PowerGlitch) is a theme setting, off by
-   *     default: moving a call to action is the risk #39 flagged.
+   *   - Colors: by default the copies are tinted with the section's scheme
+   *     colors and OmniFlex neon (CSS [data-ofx-tone]) instead of
+   *     Glitchium's random hue rotation, saturation and inversion.
+   *   - Shake: Glitchium moves the original by a percentage of its size
+   *     (about 5% at the default intensity, 20 px on a 400 px button); it
+   *     is capped at SHAKE_MAX_PX.
    */
-  var powerGlitchLoading = null;
+  var COPY_ATTR = 'data-ofx-copy';
+  var SHAKE_MAX_PX = 6;
+  // Glitchium's own defaults (dist/glitchium.min.js v1.0.1); the theme
+  // settings default to the same intensity, layers and fps.
+  var GLITCHIUM_SHAKE_INTENSITY = 0.15;
+  // "Pulse" idle: Glitchium's glitchTimeSpan on its fixed 2 s cycle, the
+  // same burst window as the PowerGlitch "Medium" fixed animation.
+  var PULSE_SPAN = { start: 0.5, end: 0.7 };
 
-  function loadPowerGlitch() {
-    if (window.PowerGlitch) return Promise.resolve(window.PowerGlitch);
-    if (!powerGlitchLoading) {
-      powerGlitchLoading = new Promise(function (resolve, reject) {
-        var url = config().powerGlitchUrl;
-        if (!url) {
-          reject(new Error('powerGlitchUrl missing from OmniFlexNeonConfig'));
-          return;
-        }
+  var glitchiumLoading = null;
+  var glitchiumInstance = null;
+
+  function loadGlitchium() {
+    if (glitchiumInstance) return Promise.resolve(glitchiumInstance);
+    if (!glitchiumLoading) {
+      glitchiumLoading = new Promise(function (resolve, reject) {
+        var done = function () {
+          if (typeof window.Glitchium !== 'function') return reject(new Error('Glitchium did not load'));
+          glitchiumInstance = new window.Glitchium();
+          resolve(glitchiumInstance);
+        };
+        if (typeof window.Glitchium === 'function') return done();
+        var url = config().glitchiumUrl;
+        if (!url) return reject(new Error('glitchiumUrl missing from OmniFlexNeonConfig'));
         var script = document.createElement('script');
         script.src = url;
         script.async = true;
-        script.onload = function () {
-          if (window.PowerGlitch) resolve(window.PowerGlitch);
-          else reject(new Error('PowerGlitch did not load'));
-        };
+        script.onload = done;
         script.onerror = function () {
-          reject(new Error('PowerGlitch failed to load'));
+          reject(new Error('Glitchium failed to load'));
         };
         document.head.appendChild(script);
       });
     }
-    return powerGlitchLoading;
+    return glitchiumLoading;
   }
 
   var LAYER_STRIP = [
@@ -394,13 +429,52 @@
     'data-scramble-trigger',
   ];
 
-  /** Make PowerGlitch's copies inert and invisible to assistive tech. */
-  function sanitizeLayers(wrap, el) {
+  /** Glitchium options for one mode ('idle' or 'hover'). */
+  function glitchiumOptions(el, cfg, mode) {
+    var opts = {
+      playMode: 'manual',
+      createContainers: false,
+      optimizeSeo: true,
+      hideOverflow: false,
+      intensity: cfg.intensity,
+      layers: cfg.layers,
+      fps: cfg.fps,
+      // Brand colors come from CSS tints on the copies (sanitizeLayers);
+      // 'library' keeps Glitchium's random hue, saturate and invert.
+      filters: cfg.colors === 'library',
+      slice: { hueRotate: cfg.colors === 'library' },
+      shake: cfg.shake,
+      shakeIntensity: GLITCHIUM_SHAKE_INTENSITY,
+    };
+    if (cfg.shake) {
+      // Glitchium moves the original by up to intensity * shakeIntensity / 2
+      // of its own width; keep that under SHAKE_MAX_PX.
+      var w = el.offsetWidth || 1;
+      opts.shakeIntensity = Math.min(GLITCHIUM_SHAKE_INTENSITY, (2 * SHAKE_MAX_PX) / (cfg.intensity * w));
+    }
+    if (mode === 'idle') {
+      if (cfg.idle === 'pulse') opts.glitchTimeSpan = { start: PULSE_SPAN.start, end: PULSE_SPAN.end };
+    } else if (cfg.hover === 'smooth') {
+      // Glitchium's interpolated mode; it needs a high frame rate to look smooth.
+      opts.smoothTransitions = true;
+      opts.fps = 60;
+    }
+    return opts;
+  }
+
+  /**
+   * Mark Glitchium's copies, make them inert and invisible to assistive
+   * tech, and give each one a brand tone (scheme colors + OmniFlex neon,
+   * CSS [data-ofx-tone]).
+   */
+  function sanitizeLayers(wrap, el, colors) {
+    var n = 0;
     Array.prototype.forEach.call(wrap.children, function (layer) {
       if (layer === el) return;
-      [layer].concat(Array.prototype.slice.call(layer.querySelectorAll('[id], [name], [form]'))).forEach(function (n) {
+      layer.setAttribute(COPY_ATTR, '');
+      [layer].concat(Array.prototype.slice.call(layer.querySelectorAll('[id], [name], [form]'))).forEach(function (node) {
         LAYER_STRIP.forEach(function (attr) {
-          n.removeAttribute(attr);
+          node.removeAttribute(attr);
         });
       });
       var overlay = layer.querySelector('.scramble-overlay');
@@ -410,65 +484,128 @@
       layer.setAttribute('inert', '');
       layer.setAttribute('tabindex', '-1');
       if (layer.tagName === 'BUTTON') layer.setAttribute('type', 'button');
+      if (colors === 'brand') layer.setAttribute('data-ofx-tone', String((n % 4) + 1));
+      n++;
     });
   }
 
   function bindSlice(el, cfg) {
-    loadPowerGlitch()
-      .then(function (PowerGlitch) {
+    var idleOn = cfg.idle !== 'off';
+    var hoverOn = cfg.hover !== 'off';
+    if (!idleOn && !hoverOn) return;
+    loadGlitchium()
+      .then(function (glitchium) {
         if (!el.isConnected || !el.parentNode) return;
         var wrap = document.createElement('span');
-        wrap.className = 'ofx-pg';
+        wrap.className = 'ofx-glitch-wrap';
         el.parentNode.insertBefore(wrap, el);
         wrap.appendChild(el);
-        var inline = /^inline/.test(window.getComputedStyle(el).display);
-        var options = {
-          createContainers: false,
-          playMode: 'manual',
-          optimizeSeo: true,
-          hideOverflow: false,
-          timing: { duration: cfg.duration, iterations: 1 },
-          glitchTimeSpan: { start: 0, end: 1 },
-          shake: cfg.shake ? { velocity: 15, amplitudeX: 0.2, amplitudeY: 0.2 } : false,
-          slice: {
-            count: cfg.slices,
-            velocity: cfg.speed,
-            minHeight: 0.02,
-            maxHeight: 0.15,
-            hueRotate: cfg.hue,
-            cssFilters: '',
-          },
-          pulse: false,
-        };
-        var glitch = null;
-        function setup() {
-          glitch = PowerGlitch.glitch(wrap, options);
-          // PowerGlitch sets display:grid; keep inline elements inline.
-          wrap.style.display = inline ? 'inline-grid' : 'grid';
-          sanitizeLayers(wrap, el);
-        }
-        setup();
+        // Glitchium's own containers do this; with createContainers: false
+        // the wrapper and the original need it from us.
+        wrap.style.display = /^inline/.test(window.getComputedStyle(el).display) ? 'inline-grid' : 'grid';
+        el.style.gridArea = '1 / 1 / -1 / -1';
 
-        // The copies are snapshots: refresh them when the label changes
+        var control = null;
+        var mode = null; // 'idle' | 'hover'
+        var running = false;
+        var visible = false;
+        var hovering = false;
+        var hoverTimer = null;
+
+        // Glitchium's stop() and destroy() leave transform/clip-path "none"
+        // inline on the original, which would block the theme's own styles.
+        function clearOriginal() {
+          el.style.transform = '';
+          el.style.clipPath = '';
+          el.style.opacity = '';
+        }
+
+        function stop() {
+          if (control && running) control.stop();
+          running = false;
+          clearOriginal();
+        }
+
+        // Remove the previous copies and build a new set for this mode.
+        function build(nextMode) {
+          stop();
+          if (control) control.destroy();
+          Array.prototype.slice.call(wrap.children).forEach(function (child) {
+            if (child !== el) child.remove();
+          });
+          clearOriginal();
+          control = glitchium.glitch(wrap, glitchiumOptions(el, cfg, nextMode));
+          mode = nextMode;
+          sanitizeLayers(wrap, el, cfg.colors);
+        }
+
+        function start(nextMode) {
+          if (reducedMotion()) return;
+          if (mode !== nextMode) build(nextMode);
+          control.start();
+          running = true;
+        }
+
+        // Idle loop: only while on screen and never under reduced motion;
+        // it pauses while the hover glitch runs.
+        function idleStart() {
+          if (idleOn && visible && !hovering) start('idle');
+        }
+        function idleStop() {
+          if (mode === 'idle') stop();
+        }
+
+        if (idleOn) {
+          if ('IntersectionObserver' in window) {
+            new IntersectionObserver(function (entries) {
+              visible = entries[0].isIntersecting;
+              if (visible) idleStart();
+              else idleStop();
+            }).observe(wrap);
+          } else {
+            visible = true;
+            idleStart();
+          }
+        }
+        // A visitor who turns reduced motion on mid-visit stops it at once.
+        if (window.matchMedia) {
+          var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+          var onChange = function () {
+            if (mq.matches) stop();
+            else idleStart();
+          };
+          if (mq.addEventListener) mq.addEventListener('change', onChange);
+          else if (mq.addListener) mq.addListener(onChange);
+        }
+
+        // The copies are snapshots: rebuild them when the label changes
         // (Add to cart becoming Sold out), ignoring the decode overlay.
         var refreshTimer = null;
         new MutationObserver(function (mutations) {
           var real = mutations.some(function (m) {
             var t = m.target.nodeType === 1 ? m.target : m.target.parentElement;
-            return t && !t.closest('.scramble-overlay') && !(m.addedNodes[0] && m.addedNodes[0].classList && m.addedNodes[0].classList.contains('scramble-overlay'));
+            var added = m.addedNodes[0];
+            return t && !t.closest('.scramble-overlay') && !(added && added.classList && added.classList.contains('scramble-overlay'));
           });
           if (!real) return;
           clearTimeout(refreshTimer);
-          refreshTimer = setTimeout(setup, 200);
+          refreshTimer = setTimeout(function () {
+            if (hovering || !mode) return;
+            var wasRunning = running;
+            build(mode);
+            if (wasRunning) start(mode);
+          }, 200);
         }).observe(el, { childList: true, characterData: true, subtree: true });
 
-        var running = false;
         function trigger() {
-          if (running || reducedMotion() || !glitch) return;
-          running = true;
-          glitch.startGlitch();
-          setTimeout(function () {
-            running = false;
+          if (!hoverOn || hovering || reducedMotion()) return;
+          hovering = true;
+          start('hover');
+          clearTimeout(hoverTimer);
+          hoverTimer = setTimeout(function () {
+            stop();
+            hovering = false;
+            idleStart();
           }, cfg.duration);
         }
         if (cfg.trigger === 'hover' || cfg.trigger === 'both') {
@@ -495,10 +632,10 @@
     if (!el.hasAttribute(attr)) el.setAttribute(attr, value || '');
   }
 
-  // Never given an effect: PowerGlitch copies, and accessibility helpers
+  // Never given an effect: Glitchium copies, and accessibility helpers
   // that are hidden until focused (Dawn's "Skip to product information"
   // link is a .button, so section button scopes would otherwise tag it).
-  var NEVER_FX = '[data-islayer], .skip-to-content-link, .visually-hidden';
+  var NEVER_FX = '[data-ofx-copy], .skip-to-content-link, .visually-hidden';
 
   function tagEach(root, selector, fn) {
     var nodes = root.querySelectorAll(selector);
@@ -530,7 +667,6 @@
     tagEach(document, '[data-ofx-fx]', function (scope) {
       var glitchButtons = scope.getAttribute('data-ofx-glitch-buttons');
       var glitchHeadings = scope.getAttribute('data-ofx-glitch-headings');
-      var decodeHeadings = scope.getAttribute('data-ofx-decode-headings');
       var decodeButtons = scope.getAttribute('data-ofx-decode-buttons');
 
       if (glitchButtons && glitchButtons !== 'none') {
@@ -544,12 +680,6 @@
           var target = glitchTarget(h);
           tag(target, 'data-fx-glitch');
           tag(target, 'data-fx-glitch-type', glitchHeadings);
-        });
-      }
-      if (decodeHeadings && decodeHeadings !== 'none') {
-        tagEach(scope, HEADING_SELECTOR, function (h) {
-          tag(h, 'data-scramble');
-          tag(h, 'data-scramble-trigger', decodeHeadings);
         });
       }
       if (decodeButtons && decodeButtons !== 'none') {
@@ -648,7 +778,7 @@
           var node = added[j];
           if (
             node.nodeType === 1 &&
-            !node.hasAttribute('data-islayer') &&
+            !node.hasAttribute('data-ofx-copy') &&
             !node.classList.contains('scramble-overlay') &&
             !mutations[i].target.closest('.scramble-overlay')
           ) {

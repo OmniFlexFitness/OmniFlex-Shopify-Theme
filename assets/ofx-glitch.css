@@ -15,7 +15,10 @@
 :root {
   --ofx-glitch-color-1: 10, 234, 237; /* --of-neon-cyan */
   --ofx-glitch-color-2: 250, 13, 253; /* --of-neon-magenta */
-  --ofx-glitch-duration: 800ms;
+  /* The OmniFlex neon pair, constant across schemes (Glitchium copy tones 3-4). */
+  --ofx-brand-cyan: 10, 234, 237;
+  --ofx-brand-magenta: 250, 13, 253;
+  --ofx-glitch-duration: 400ms;
 }
 
 [class*=' color-'],
@@ -68,7 +71,7 @@ button > .scramble-overlay {
 }
 
 /* Child elements with their own text (em, strong, a menu item's span) are
-   hidden too; icons (a link's arrow, a menu caret) stay visible. PowerGlitch
+   hidden too; icons (a link's arrow, a menu caret) stay visible. Glitchium
    copies are siblings of the element, so a button decoding and glitching at
    once keeps its glitch visible. */
 [data-scramble].is-scrambling > :not(.scramble-overlay):not(svg):not(.svg-wrapper):not(.icon) {
@@ -246,8 +249,9 @@ button > .scramble-overlay {
 
 /* The glitch replaces Dawn's "3D lift" hover tilt (Theme settings >
    Animations > Hover effect) on buttons that glitch. Specificity beats
-   base.css's .animate--hover-3d-lift .button:not(...):not(...):hover. The
-   lift's shadow and the neon glow stay. Without JS (or under reduced motion)
+   base.css's .animate--hover-3d-lift .button:not(...):not(...):hover. Only
+   the rotation goes; the lift's soft shadow stays, as on every other button.
+   Without JS (or under reduced motion)
    data-gl-bound is never set, so those buttons keep the normal tilt. */
 .animate--hover-3d-lift .button[data-gl-bound]:not(.button--tertiary):not([disabled]):hover,
 .animate--hover-3d-lift .shopify-payment-button__button[data-gl-bound]:not([disabled]):hover {
@@ -260,16 +264,50 @@ button > .scramble-overlay {
   display: inline-block;
 }
 
-/* PowerGlitch wrapper (span.ofx-pg, see assets/ofx-glitch.js). PowerGlitch
-   sets display:grid on it and stacks the element and its copies in one cell;
-   these rules keep it sized like the element it wraps. */
-.ofx-pg {
+/* Glitchium wrapper (span.ofx-glitch-wrap, see assets/ofx-glitch.js). The
+   script sets display:grid on it and Glitchium stacks the element and its
+   copies in one cell; these rules keep it sized like the element it wraps. */
+.ofx-glitch-wrap {
   max-width: 100%;
   min-width: 0;
   /* One explicit column the size of the wrapper, so an element with a
      percentage width (full-width buttons) resolves against the wrapper
      instead of an auto track sized by its own content. */
   grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+/* Brand colors for the glitch slices (setting "Glitch colors: Brand").
+   Glitchium shows each copy as a shifted horizontal band; instead of its
+   random hue rotation and inversion, each copy is tinted with one of four
+   tones: the section's button color, its outline-label color, then the
+   OmniFlex neon cyan and magenta. White text with a red/cyan-style split
+   keeps the label legible inside a band. */
+.ofx-glitch-wrap > [data-ofx-copy][data-ofx-tone] {
+  color: #fff !important;
+  --ofx-tone-split: 2px;
+}
+
+.ofx-glitch-wrap > [data-ofx-copy][data-ofx-tone='1'] {
+  background-color: rgba(var(--ofx-glitch-color-1), 0.6) !important;
+  text-shadow: var(--ofx-tone-split) 0 rgba(var(--ofx-brand-magenta), 0.9),
+    calc(var(--ofx-tone-split) * -1) 0 rgba(var(--ofx-brand-cyan), 0.9);
+}
+
+.ofx-glitch-wrap > [data-ofx-copy][data-ofx-tone='2'] {
+  background-color: rgba(var(--ofx-glitch-color-2), 0.6) !important;
+  text-shadow: calc(var(--ofx-tone-split) * -1) 0 rgba(var(--ofx-brand-magenta), 0.9),
+    var(--ofx-tone-split) 0 rgba(var(--ofx-brand-cyan), 0.9);
+}
+
+.ofx-glitch-wrap > [data-ofx-copy][data-ofx-tone='3'] {
+  background-color: rgba(var(--ofx-brand-cyan), 0.55) !important;
+  text-shadow: var(--ofx-tone-split) 0 rgba(var(--ofx-brand-magenta), 0.9);
+}
+
+.ofx-glitch-wrap > [data-ofx-copy][data-ofx-tone='4'] {
+  background-color: rgba(var(--ofx-brand-magenta), 0.55) !important;
+  text-shadow: calc(var(--ofx-tone-split) * -1) 0 rgba(var(--ofx-brand-cyan), 0.9);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -279,7 +317,7 @@ button > .scramble-overlay {
     animation: none !important;
   }
 
-  .ofx-pg > [data-islayer],
+  .ofx-glitch-wrap > [data-ofx-copy],
   [data-scramble] > .scramble-overlay {
     display: none !important;
   }

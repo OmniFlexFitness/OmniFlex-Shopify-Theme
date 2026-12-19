@@ -2,10 +2,9 @@
 
 {%- liquid
   assign ofx_heading_glitch = section.settings.ofx_heading_glitch | default: 'none'
-  assign ofx_heading_decode = section.settings.ofx_heading_decode | default: 'none'
   assign ofx_button_glitch = section.settings.ofx_button_glitch | default: 'none'
   assign ofx_fx_on = false
-  if ofx_heading_glitch != 'none' or ofx_heading_decode != 'none' or ofx_button_glitch != 'none' or section.settings.ofx_button_decode
+  if ofx_heading_glitch != 'none' or ofx_button_glitch != 'none' or section.settings.ofx_button_decode
     assign ofx_fx_on = true
   endif
 -%}
@@ -32,7 +31,6 @@
   {% if ofx_fx_on %}
     data-ofx-fx
     data-ofx-glitch-headings="{{ ofx_heading_glitch }}"
-    data-ofx-decode-headings="{{ ofx_heading_decode }}"
     data-ofx-glitch-buttons="{{ ofx_button_glitch }}"
     data-ofx-decode-buttons="{% if section.settings.ofx_button_decode %}hover{% else %}none{% endif %}"
   {% endif %}
@@ -183,18 +181,7 @@
     },
     {
       "type": "paragraph",
-      "content": "Timing and characters are set in Theme settings > Glitch & decode effects. Hidden from visitors who ask their device to reduce motion."
-    },
-    {
-      "type": "select",
-      "id": "ofx_heading_decode",
-      "label": "Heading decode",
-      "options": [
-        { "value": "none", "label": "Off" },
-        { "value": "view", "label": "When scrolled into view" },
-        { "value": "hover", "label": "On hover" }
-      ],
-      "default": "none"
+      "content": "Timing, colors and characters are set in Theme settings > Glitch & decode effects. Decode only runs on links and buttons, never on headings. Hidden from visitors who ask their device to reduce motion."
     },
     {
       "type": "select",
@@ -214,7 +201,7 @@
       "label": "Button glitch",
       "options": [
         { "value": "none", "label": "Off" },
-        { "value": "slice", "label": "Slice" },
+        { "value": "slice", "label": "Glitchium slices" },
         { "value": "rgb-split", "label": "RGB split" },
         { "value": "chromatic-box", "label": "Chromatic" }
       ],
