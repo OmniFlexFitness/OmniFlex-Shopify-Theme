@@ -1571,7 +1571,7 @@
       },
       {
         "type": "paragraph",
-        "content": "Buttons glitch with Glitchium (github.com/OrakomoRi/glitchium, MIT), loaded only on pages that use it. Other elements use a lighter CSS glitch."
+        "content": "Buttons glitch with a grid boot: a light line draws along the base while a grid rolls through the button, in a brighter shade of the button's own color. Other elements use a lighter CSS glitch."
       },
       {
         "type": "select",
@@ -1579,29 +1579,16 @@
         "label": "Idle glitch",
         "options": [
           { "value": "off", "label": "Off" },
-          { "value": "pulse", "label": "Pulse" },
-          { "value": "constant", "label": "Constant" }
+          { "value": "pulse", "label": "Replay every 4 seconds" }
         ],
         "default": "pulse",
-        "info": "Plays while the button is on screen, without a hover. Pulse: a short burst every 2 seconds. Constant: Glitchium's default, glitching nonstop. Visitors who reduce motion never see it."
-      },
-      {
-        "type": "select",
-        "id": "ofx_glitch_hover",
-        "label": "Hover glitch",
-        "options": [
-          { "value": "off", "label": "Off" },
-          { "value": "default", "label": "Default" },
-          { "value": "smooth", "label": "Smooth" }
-        ],
-        "default": "default",
-        "info": "Plays for the glitch duration when a button is hovered or focused. Default: Glitchium's jumpy slices. Smooth: slices glide between positions."
+        "info": "Replays the grid boot every 4 seconds while a button is on screen, without a hover. Visitors who reduce motion never see it."
       },
       {
         "type": "range",
         "id": "ofx_glitch_duration",
         "label": "Glitch duration",
-        "info": "How long the hover glitch and the CSS glitch play.",
+        "info": "How long the grid boot and the CSS glitch play.",
         "min": 200,
         "max": 1500,
         "step": 50,
@@ -1609,70 +1596,9 @@
         "default": 400
       },
       {
-        "type": "range",
-        "id": "ofx_glitch_intensity",
-        "label": "Glitch intensity",
-        "info": "How often slices show and how far they shift. Glitchium's default is 70.",
-        "min": 10,
-        "max": 100,
-        "step": 5,
-        "unit": "%",
-        "default": 70
-      },
-      {
-        "type": "range",
-        "id": "ofx_glitch_layers",
-        "label": "Glitch layers",
-        "info": "Copies of the button used for slices. Glitchium's default is 5.",
-        "min": 1,
-        "max": 10,
-        "step": 1,
-        "default": 5
-      },
-      {
-        "type": "range",
-        "id": "ofx_glitch_fps",
-        "label": "Glitch frames per second",
-        "info": "How often the slices jump. Glitchium's default is 15.",
-        "min": 5,
-        "max": 60,
-        "step": 5,
-        "default": 15
-      },
-      {
-        "type": "select",
-        "id": "ofx_glitch_colors",
-        "label": "Glitch colors",
-        "options": [
-          { "value": "brand", "label": "OmniFlex and color scheme" },
-          { "value": "library", "label": "Glitchium random colors" },
-          { "value": "none", "label": "Button's own colors" }
-        ],
-        "default": "brand",
-        "info": "OmniFlex and color scheme tints the slices with the section's button colors and the OmniFlex neon cyan and magenta. Glitchium random colors rotates hues and inverts slices, which flashes."
-      },
-      {
-        "type": "range",
-        "id": "ofx_glitch_shift",
-        "label": "Glitch shift distance",
-        "info": "How far the slices move sideways. Glitchium's own distance is about a fifth of the button's width (80 px on a wide button).",
-        "min": 2,
-        "max": 60,
-        "step": 1,
-        "unit": "px",
-        "default": 8
-      },
-      {
-        "type": "checkbox",
-        "id": "ofx_glitch_shake",
-        "label": "Shake the button while it glitches",
-        "info": "Glitchium's default. Moves the button by at most half the shift distance.",
-        "default": true
-      },
-      {
         "type": "select",
         "id": "ofx_glitch_trigger",
-        "label": "Slice glitch trigger",
+        "label": "Button glitch trigger",
         "options": [
           { "value": "hover", "label": "Hover or keyboard focus" },
           { "value": "click", "label": "Click or tap" },
@@ -1743,7 +1669,7 @@
         "type": "text",
         "id": "ofx_glitch_selector",
         "label": "Glitch these elements",
-        "info": "Comma-separated CSS selectors, e.g. .card__heading. Buttons get the Glitchium glitch, anything else the CSS glitch. Leave empty to keep the effects section-only. When filled, the effect scripts load on every page."
+        "info": "Comma-separated CSS selectors, e.g. .card__heading. Buttons get the grid boot, anything else the CSS glitch. Leave empty to keep the effects section-only. When filled, the effect scripts load on every page."
       },
       {
         "type": "text",
