@@ -1,7 +1,6 @@
 {% comment %}
   Loads the glitch + decode effects (issue #39): theme-setting defaults,
-  assets/ofx-glitch.css and assets/ofx-glitch.js. The slice glitch's library,
-  assets/glitchium.min.js, is loaded by ofx-glitch.js only when needed.
+  assets/ofx-glitch.css and assets/ofx-glitch.js.
 
   Render it only where an effect is on: from a section whose glitch or
   decode setting is enabled, or from layout/theme.liquid when site-wide link
@@ -17,14 +16,11 @@
     glitch: {
       duration: {{ settings.ofx_glitch_duration | default: 400 | json }},
       idle: {{ settings.ofx_glitch_idle | default: 'pulse' | json }},
-      hover: {{ settings.ofx_glitch_hover | default: 'default' | json }},
-      intensity: {{ settings.ofx_glitch_intensity | default: 70 | json }},
-      layers: {{ settings.ofx_glitch_layers | default: 5 | json }},
-      fps: {{ settings.ofx_glitch_fps | default: 15 | json }},
-      colors: {{ settings.ofx_glitch_colors | default: 'brand' | json }},
-      shake: {% if settings.ofx_glitch_shake == false %}false{% else %}true{% endif %},
-      shift: {{ settings.ofx_glitch_shift | default: 8 | json }},
       trigger: {{ settings.ofx_glitch_trigger | default: 'hover' | json }}
+    },
+    lockon: {
+      enabled: {% if settings.ofx_lockon_images == false %}false{% else %}true{% endif %},
+      hold: {% if settings.ofx_lockon_hold %}true{% else %}false{% endif %}
     },
     decode: {
       charset: {{ settings.ofx_decode_charset | default: 'mixed' | json }},
@@ -32,7 +28,6 @@
       color: {{ settings.ofx_decode_color | default: 'rotate' | json }},
       replay: {% if settings.ofx_decode_replay %}'always'{% else %}'once'{% endif %}
     },
-    glitchiumUrl: {{ 'glitchium.min.js' | asset_url | json }},
     decodeLinks: {% if settings.ofx_decode_links %}true{% else %}false{% endif %},
     glitchSelector: {{ settings.ofx_glitch_selector | default: '' | json }},
     decodeSelector: {{ settings.ofx_decode_selector | default: '' | json }}
@@ -42,6 +37,11 @@
   Not render-blocking: the styles only matter once a visitor hovers, scrolls
   or the runtime tags an element, all after first paint (Dawn's own pattern).
 {%- endcomment -%}
+{%- if settings.ofx_lockon_color_mode == 'custom' and settings.ofx_lockon_color != blank -%}
+  <style>
+    :root { --ofx-lock-color: {{ settings.ofx_lockon_color }}; }
+  </style>
+{%- endif -%}
 <link rel="stylesheet" href="{{ 'ofx-glitch.css' | asset_url }}" media="print" onload="this.media='all'">
 <noscript>{{ 'ofx-glitch.css' | asset_url | stylesheet_tag }}</noscript>
 <script src="{{ 'ofx-glitch.js' | asset_url }}" defer="defer"></script>
