@@ -1623,11 +1623,18 @@
         "id": "ofx_lockon_color_mode",
         "label": "Lock-on color",
         "options": [
-          { "value": "scheme", "label": "Color scheme button color" },
+          { "value": "theme", "label": "Theme primary button color" },
           { "value": "custom", "label": "Custom" }
         ],
-        "default": "scheme",
-        "info": "Color scheme: each section's or card's button color, so it follows your theme colors. Custom: the color below, everywhere."
+        "default": "theme",
+        "info": "Theme primary button color: the button color of the color scheme below. Custom: the custom color below."
+      },
+      {
+        "type": "color_scheme",
+        "id": "ofx_lockon_scheme",
+        "label": "Theme color scheme for lock-on",
+        "info": "The color scheme your primary buttons use. The lock-on takes its button color.",
+        "default": "neon-purple"
       },
       {
         "type": "color",
