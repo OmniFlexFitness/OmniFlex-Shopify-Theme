@@ -263,9 +263,11 @@ button > .scramble-overlay {
 
 /* Grid boot, the button glitch (span.ofx-boot, see assets/ofx-glitch.js).
    A light line draws along the base while a grid rolls through the button
-   and fades. --ofx-boot-rgb is a brighter shade of the button's own color,
-   --ofx-boot-glow the color itself; the script sets both. The span never
-   takes pointer events, and the button keeps its size and shape. */
+   and fades, glowing in the button's own color (--ofx-boot-glow). Outline
+   buttons draw it in their outline color (--ofx-boot-rgb); filled buttons
+   (.ofx-boot--fill) in white with an overlay blend, which reads as a
+   brighter shade of the fill. The script sets both. The span never takes
+   pointer events, and the button keeps its size and shape. */
 .ofx-boot {
   position: absolute;
   inset: 0;
@@ -275,6 +277,11 @@ button > .scramble-overlay {
   border-radius: inherit;
   --ofx-boot-rgb: 128, 213, 255;
   --ofx-boot-glow: 0, 171, 255;
+}
+
+/* Filled buttons: white lines blended over the fill brighten it. */
+.ofx-boot--fill {
+  mix-blend-mode: overlay;
 }
 
 /* Overlay mode (Shopify's Buy it now): placed by the script. */
@@ -345,9 +352,10 @@ button > .scramble-overlay {
 }
 
 /* Image lock-on (span.ofx-lock, see assets/ofx-glitch.js): HUD corner
-   brackets on product media and card images. Color: Theme settings set
-   --ofx-lock-color when "Custom" is chosen; otherwise the color scheme's
-   button color of the section or card. The script sets the arm length. */
+   brackets on product media and card images. Color: --ofx-lock-color,
+   which snippets/ofx-glitch-assets.liquid sets from Theme settings (the
+   chosen theme color scheme's button color, or a custom color); without it,
+   the section's own scheme button color. The script sets the arm length. */
 .ofx-lock {
   --ofx-lock-c: var(--ofx-lock-color, rgb(var(--color-button, 0, 171, 255)));
   --ofx-lock-arm: 28px;

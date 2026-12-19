@@ -37,9 +37,22 @@
   Not render-blocking: the styles only matter once a visitor hovers, scrolls
   or the runtime tags an element, all after first paint (Dawn's own pattern).
 {%- endcomment -%}
-{%- if settings.ofx_lockon_color_mode == 'custom' and settings.ofx_lockon_color != blank -%}
+{%- comment -%}
+  Lock-on color: Custom, else the button color of the chosen theme color
+  scheme (the theme's primary button color). Without either, the CSS falls
+  back to each section's own scheme button color.
+{%- endcomment -%}
+{%- liquid
+  assign ofx_lock_color = ''
+  if settings.ofx_lockon_color_mode == 'custom' and settings.ofx_lockon_color != blank
+    assign ofx_lock_color = settings.ofx_lockon_color | append: ''
+  elsif settings.ofx_lockon_scheme
+    assign ofx_lock_color = settings.ofx_lockon_scheme.settings.button | append: ''
+  endif
+-%}
+{%- if ofx_lock_color != '' -%}
   <style>
-    :root { --ofx-lock-color: {{ settings.ofx_lockon_color }}; }
+    :root { --ofx-lock-color: {{ ofx_lock_color }}; }
   </style>
 {%- endif -%}
 <link rel="stylesheet" href="{{ 'ofx-glitch.css' | asset_url }}" media="print" onload="this.media='all'">

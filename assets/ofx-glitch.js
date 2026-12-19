@@ -356,10 +356,10 @@
 
   /* ---------------- Button glitch: grid boot ----------------
    * A Tron-style boot on hover: a light line draws along the base of the
-   * button while a grid rolls through it and fades. Both are drawn in a
-   * brighter shade of the button's own color (its fill, else its outline
-   * or label color), glowing in the color itself, so a blue button boots in
-   * blue and a purple one in purple.
+   * button while a grid rolls through it and fades, glowing in the button's
+   * own color. Outline buttons draw it in their outline color. Filled
+   * buttons draw it in white with an overlay blend, so the lines read as a
+   * brighter shade of the fill.
    *
    *   - The effect lives in one aria-hidden span.ofx-boot inside the button
    *     (absolute, pointer-events: none), so the button keeps its size,
@@ -372,7 +372,7 @@
    *     (theme setting "Idle glitch"). Never under reduced motion.
    */
   var MANAGED_SELECTOR = '.shopify-payment-button, shopify-accelerated-checkout, shopify-buy-it-now-button';
-  var BOOT_LIGHTEN = 0.45; // how far toward white the grid's shade goes
+  var BOOT_LIGHTEN = 0.15; // outline buttons: a touch brighter than the outline
   var IDLE_EVERY = 4000;
 
   function parseRgb(value) {
@@ -382,24 +382,35 @@
     return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 };
   }
 
+  function luminance(c) {
+    return (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b) / 255;
+  }
+
   /**
-   * The button's primary color: its fill, else its outline, else its label,
-   * else its color scheme's button color. See-through values are skipped (a
-   * label is transparent while it decodes).
+   * How the button is drawn and its own color: { kind: 'fill' | 'outline',
+   * color }. Outline: Dawn's secondary / tertiary buttons, a see-through
+   * fill, or a near-black fill behind a bright label (a dark-scheme outline
+   * button); its color is the label, else the border. Fill: the fill color.
+   * See-through values are skipped (a label is transparent while it
+   * decodes); the scheme's button color is the last resort.
    */
-  function primaryColor(el) {
+  function buttonLook(el) {
     var cs = window.getComputedStyle(el);
     var solid = function (c) {
       return c && c.a > 0.3 ? c : null;
     };
+    var fill = solid(parseRgb(cs.backgroundColor));
+    var label = solid(parseRgb(cs.color));
+    var border = parseFloat(cs.borderTopWidth) > 0 ? solid(parseRgb(cs.borderTopColor)) : null;
+    var outline =
+      el.classList.contains('button--secondary') ||
+      el.classList.contains('button--tertiary') ||
+      !fill ||
+      (label && luminance(fill) < 0.1 && luminance(label) - luminance(fill) > 0.15);
     var scheme = (cs.getPropertyValue('--color-button') || '').trim();
-    return (
-      solid(parseRgb(cs.backgroundColor)) ||
-      (parseFloat(cs.borderTopWidth) > 0 && solid(parseRgb(cs.borderTopColor))) ||
-      solid(parseRgb(cs.color)) ||
-      (scheme && solid(parseRgb('rgb(' + scheme + ')'))) ||
-      null
-    );
+    var color = outline ? label || border : fill;
+    if (!color) color = scheme ? solid(parseRgb('rgb(' + scheme + ')')) : null;
+    return color ? { kind: outline ? 'outline' : 'fill', color: color } : null;
   }
 
   function rgbList(c, lighten) {
@@ -445,12 +456,14 @@
       el.appendChild(fx);
     }
 
-    var lastColor = { r: 0, g: 171, b: 255, a: 1 }; // OmniFlex neon blue until read
+    var lastLook = { kind: 'fill', color: { r: 0, g: 171, b: 255, a: 1 } }; // OmniFlex neon blue until read
     function tint() {
-      var c = primaryColor(el) || lastColor;
-      lastColor = c;
-      fx.style.setProperty('--ofx-boot-rgb', rgbList(c, BOOT_LIGHTEN));
-      fx.style.setProperty('--ofx-boot-glow', rgbList(c, 0));
+      var look = buttonLook(el) || lastLook;
+      lastLook = look;
+      var fill = look.kind === 'fill';
+      fx.classList.toggle('ofx-boot--fill', fill);
+      fx.style.setProperty('--ofx-boot-rgb', fill ? '255, 255, 255' : rgbList(look.color, BOOT_LIGHTEN));
+      fx.style.setProperty('--ofx-boot-glow', rgbList(look.color, 0));
       fx.style.setProperty('--ofx-glitch-duration', cfg.duration + 'ms');
       fx.style.borderRadius = window.getComputedStyle(el).borderRadius;
     }
