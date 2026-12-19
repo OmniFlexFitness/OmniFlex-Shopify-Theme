@@ -277,6 +277,16 @@ button > .scramble-overlay {
   grid-template-rows: minmax(0, 1fr);
 }
 
+/* Overlay mode, for Shopify's dynamic checkout button (Buy it now): the
+   wrapper sits over the real button, which is never moved, and only the
+   slices show (the base copy is visibility: hidden). */
+.ofx-glitch-wrap--overlay {
+  position: absolute;
+  z-index: 1;
+  max-width: none;
+  pointer-events: none;
+}
+
 /* Brand colors for the glitch slices (setting "Glitch colors: Brand").
    Glitchium shows each copy as a shifted horizontal band; instead of its
    random hue rotation and inversion, each copy is tinted with one of four

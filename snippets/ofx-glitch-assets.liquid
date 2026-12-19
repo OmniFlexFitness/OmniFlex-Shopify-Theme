@@ -23,6 +23,7 @@
       fps: {{ settings.ofx_glitch_fps | default: 15 | json }},
       colors: {{ settings.ofx_glitch_colors | default: 'brand' | json }},
       shake: {% if settings.ofx_glitch_shake == false %}false{% else %}true{% endif %},
+      shift: {{ settings.ofx_glitch_shift | default: 8 | json }},
       trigger: {{ settings.ofx_glitch_trigger | default: 'hover' | json }}
     },
     decode: {
