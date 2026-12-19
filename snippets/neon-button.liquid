@@ -10,13 +10,13 @@
     label   {string}  - button text (required; nothing renders without it)
     link    {string}  - href; when blank the button renders as aria-disabled
     style   {string}  - 'fill' (default) | 'outline'
-    glitch  {string}  - '' / 'none' (default) | slice | rgb-split | chromatic-box
+    glitch  {string}  - '' / 'none' (default) | grid | rgb-split | chromatic-box
     decode  {boolean} - decode (scramble) the label on hover
     new_tab {boolean} - open the link in a new tab
     classes {string}  - extra classes
 
   Usage:
-    {% render 'neon-button', label: 'Shop now', link: '/collections/all', style: 'fill', glitch: 'slice', decode: true %}
+    {% render 'neon-button', label: 'Shop now', link: '/collections/all', style: 'fill', glitch: 'grid', decode: true %}
 {% endcomment %}
 {%- liquid
   assign btn_style = style | default: 'fill'
