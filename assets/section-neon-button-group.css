@@ -1,0 +1,36 @@
+/* Neon button group section (issue #39, part b) */
+
+.neon-button-group__heading {
+  margin: 0 0 2.4rem;
+  text-align: var(--nbg-heading-align, center);
+}
+
+.neon-button-group__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: var(--nbg-justify, center);
+  gap: var(--nbg-gap, 16px);
+}
+
+.neon-button-group__item {
+  display: flex;
+}
+
+/* A button with its own color scheme takes the scheme's variables (button
+   color, glow color, glitch colors) but not the scheme's background panel. */
+.neon-button-group__item.neon-button-group__item--scheme {
+  background: none;
+}
+
+@media screen and (max-width: 749px) {
+  .neon-button-group--stack-mobile .neon-button-group__buttons {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .neon-button-group--stack-mobile .neon-button-group__item,
+  .neon-button-group--stack-mobile .neon-button-group__item .button {
+    width: 100%;
+  }
+}
