@@ -10,9 +10,17 @@
 <script src="{{ 'iwb-shaders.js' | asset_url }}"></script>
 {%- liquid
   assign ofx_heading_glitch = section.settings.ofx_heading_glitch | default: 'none'
-  assign ofx_button_glitch = section.settings.ofx_button_glitch | default: 'none'
+  # Sections already on a page before these settings existed have no saved
+  # value for them (Shopify fills schema defaults only when the template is
+  # saved or re-uploaded), so a missing value means the schema default:
+  # grid boot and label decode on. An explicit Off is kept.
+  assign ofx_button_glitch = section.settings.ofx_button_glitch | default: 'grid'
+  assign ofx_button_decode = section.settings.ofx_button_decode
+  if ofx_button_decode == nil
+    assign ofx_button_decode = true
+  endif
   assign ofx_fx_on = false
-  if ofx_heading_glitch != 'none' or ofx_button_glitch != 'none' or section.settings.ofx_button_decode
+  if ofx_heading_glitch != 'none' or ofx_button_glitch != 'none' or ofx_button_decode
     assign ofx_fx_on = true
   endif
 -%}
@@ -466,7 +474,7 @@
   <div class="iwb__overlay" aria-hidden="true"></div>
 
   <div class="iwb__content page-width">
-    <div class="iwb__box{% if section.settings.show_text_box %} content-container content-container--full-width-mobile color-{{ section.settings.color_scheme }} gradient{% endif %}"{% if ofx_fx_on %} data-ofx-fx data-ofx-glitch-headings="{{ ofx_heading_glitch }}" data-ofx-glitch-buttons="{{ ofx_button_glitch }}" data-ofx-decode-buttons="{% if section.settings.ofx_button_decode %}hover{% else %}none{% endif %}"{% endif %}>
+    <div class="iwb__box{% if section.settings.show_text_box %} content-container content-container--full-width-mobile color-{{ section.settings.color_scheme }} gradient{% endif %}"{% if ofx_fx_on %} data-ofx-fx data-ofx-glitch-headings="{{ ofx_heading_glitch }}" data-ofx-glitch-buttons="{{ ofx_button_glitch }}" data-ofx-decode-buttons="{% if ofx_button_decode %}hover{% else %}none{% endif %}"{% endif %}>
       {%- for block in section.blocks -%}
         {%- assign align_attr = '' -%}
         {%- if block.settings.text_alignment and block.settings.text_alignment != 'inherit' -%}
