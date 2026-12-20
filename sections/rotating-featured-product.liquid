@@ -25,6 +25,17 @@
       assign computed_scroll_height = min_scroll
     endif
   endunless
+
+  # Liquid has no parentheses in conditions, so resolve "model or rotation"
+  # first and test the combined flag against the rotation mode.
+  assign has_either = false
+  if has_model or has_rotation
+    assign has_either = true
+  endif
+  assign use_scroll_container = false
+  if rotation_mode == 'scroll' and has_either
+    assign use_scroll_container = true
+  endif
 -%}
 
 {{ 'section-rotating-featured-product.css' | asset_url | stylesheet_tag }}
@@ -45,7 +56,7 @@
 
 <rotating-featured-product data-section-id="{{ section.id }}">
   <section class="color-{{ section.settings.color_scheme }} {% if section.settings.secondary_background %}background-secondary{% else %}gradient{% endif %}">
-    {%- if rotation_mode == 'scroll' and (has_model or has_rotation) -%}
+    {%- if use_scroll_container -%}
       <div class="rotating-product__scroll-container" style="height: {{ computed_scroll_height }}vh;">
         <div class="rotating-product__sticky">
     {%- endif -%}
@@ -170,7 +181,7 @@
             </div>
           </div>
 
-    {%- if rotation_mode == 'scroll' and (has_model or has_rotation) -%}
+    {%- if use_scroll_container -%}
         </div>
       </div>
     {%- endif -%}
