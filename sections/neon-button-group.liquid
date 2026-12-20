@@ -9,7 +9,9 @@
 
 {%- liquid
   assign heading_glitch = section.settings.heading_glitch | default: 'none'
-  assign default_glitch = section.settings.button_glitch | default: 'none'
+  # A missing value means the schema default (grid), as for sections saved
+  # before the setting existed.
+  assign default_glitch = section.settings.button_glitch | default: 'grid'
 
   assign fx_on = false
   if heading_glitch != 'none'
